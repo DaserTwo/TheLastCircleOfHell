@@ -1,6 +1,8 @@
 #ifndef FORTH_H
 #define FORTH_H
 
+#include <stddef.h>
+
 /*
  * struct forth_Context
  *  The FORTH layer context.

@@ -1,5 +1,6 @@
 #include <forth/forth.h>
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
 
@@ -18,13 +19,13 @@ void forth_put(forth_Context* ctx, char ch){
 
         if(!ctx->sb_data){
             fprintf(stderr, "ERROR: Failed to reallocate sb buffer!\n");
-            fprintf(stderr. "NOTE: Buy More RAM(TM)!\n");
+            fprintf(stderr, "NOTE: Buy More RAM(TM)!\n");
             abort();
         }
     }
 
     ctx->sb_data[ctx->sb_size] = ch;
-    ctx->sb_size++;
+    ctx->sb_data[ctx->sb_size++] = 0;
 }
 
 void forth_delete(forth_Context* ctx){
