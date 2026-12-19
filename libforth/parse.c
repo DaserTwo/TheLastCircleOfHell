@@ -1,3 +1,83 @@
 #include <forth/forth.h>
 
-void forth_get_word(void){}
+#include <ctype.h>
+#include <assert.h>
+
+forth_Token forth_get_word(forth_Context* ctx, const char* in){
+    assert(ctx && in);
+
+    forth_reset(ctx);
+
+    forth_Token tok = {
+        .type = FORTH_TT_NONE,
+        .value = 0
+    };
+
+    while(*in && isspace(*in)){
+        in++;
+    }
+
+    if(!*in)
+        return tok;
+
+    tok.type = FORTH_TT_NUMBER;
+
+    int sign = 1;
+    int base = 10;
+    uint64_t value = 0;
+
+    if(*in == '#'){
+        forth_put(ctx, *in);
+        base = 10;
+        in++;
+    } else if(*in == '$'){
+        forth_put(ctx, *in);
+        base = 16;
+        in++;
+    } else if(*in == '%'){
+        forth_put(ctx, *in);
+        base = 2;
+        in++;
+    }
+
+    if(*in == '-'){
+        forth_put(ctx, *in);
+        sign = -1;
+        in++;
+    } else if(*in == '+'){
+        forth_put(ctx, *in);
+        in++;
+    }
+
+    int is_number = 0;
+
+    while(*in && !isspace(*in)){
+        char ch =*in;
+        in++;
+        
+        if(ch >= 'a' && ch <= 'z')
+            ch = ch - 'a' + 'A';
+
+        forth_put(ctx, ch);
+
+        if(is_number < 0)
+            continue;
+
+        if((base <= 10 && ch >= '0' && ch <= '0' + base - 1) || (base > 10 && ch >= '0' && ch <= '9')){
+            value = value * base + ch - '0';
+            is_number = 1;
+        } else if(base > 10 && ch >= 'A' && ch <= 'A' + base - 11){
+            value = value * base + ch - 'A' + 10;
+            is_number = 1;
+        } else {
+            is_number = -1;
+        }
+    }
+
+    if(is_number != 1)
+        tok.type = FORTH_TT_WORD;
+    else
+        tok.value = value * sign;
+
+    return tok;
+}
