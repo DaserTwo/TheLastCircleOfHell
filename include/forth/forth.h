@@ -2,6 +2,17 @@
 #define FORTH_H
 
 #include <stddef.h>
+#include <stdint.h>
+
+/*
+ * enum forth_TokenType
+ *  Type of forth_Token
+ */
+typedef enum {
+    FORTH_TT_NONE,
+    FORTH_TT_WORD,
+    FORTH_TT_NUMBER
+} forth_TokenType;
 
 /*
  * struct forth_Context
@@ -12,6 +23,15 @@ typedef struct forth_Context {
     size_t sb_capacity;
     char* sb_data;
 } forth_Context;
+
+/*
+ * struct forth_Token
+ *  A token returned by get_word
+ */
+typedef struct forth_Token {
+    forth_TokenType type;
+    int64_t value;
+} forth_Token;
 
 /*
  * forth_reset
@@ -48,6 +68,6 @@ void forth_delete(forth_Context* ctx);
  * forth_get_word
  *  Parses a single word from the input.
  */
-void forth_get_word(void);
+forth_Token forth_get_word(forth_Context* ctx, const char* in);
 
 #endif //FORTH_H
