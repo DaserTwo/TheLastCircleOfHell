@@ -4,13 +4,13 @@
 #include <stdint.h>
 #include <stddef.h>
 
-typedef union lchvm_Value{
+typedef union lchvm_Value {
 	int64_t i64;
 	uint64_t u64;
 } lchvm_Value;
 
-typedef struct lchvm_Stack{
-	uint64_t* data;
+typedef struct lchvm_Stack {
+	lchvm_Value* data;
 	size_t size;
 	size_t capacity;
 } lchvm_Stack;
@@ -18,9 +18,9 @@ typedef struct lchvm_Stack{
 /*
  * lchvm_ensure_capacity
  *
- *  Parameters:
- *  	s - stack struct pointer
- *  	sz - size 
+ * Parameters:
+ *  - s - stack struct pointer
+ *  - sz - size 
  */
 void lchvm_ensure_capacity(lchvm_Stack* s, size_t sz)
 
@@ -28,9 +28,9 @@ void lchvm_ensure_capacity(lchvm_Stack* s, size_t sz)
  * lchvm_push
  *  Pushes a value on top of the stack.
  *
- *  Parameters:
- *  	s - stack struct pointer
- *  	val - value to be pushed
+ * Parameters:
+ *  - s - stack struct pointer
+ *  - val - value to be pushed
  */
 void lchvm_push(lchvm_Stack* s, lchvm_Value val);
 
@@ -38,11 +38,12 @@ void lchvm_push(lchvm_Stack* s, lchvm_Value val);
  * lchvm_pop
  *  Pops a value from the stack.
  *
- *  Parameters:
- *  	s - stack struct pointer
- *  Returns:
- *  	poped value
+ * Parameters:
+ *  - s - stack struct pointer
+ *
+ * Returns:
+ *  The poped value.
  */
-uint64_t lchvm_pop(lchvm_Stack* s);
+lchvm_Value lchvm_pop(lchvm_Stack* s);
 
 #endif //LCHVM_H
