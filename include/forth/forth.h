@@ -15,16 +15,6 @@ typedef enum {
 } forth_TokenType;
 
 /*
- * struct forth_Context
- *  The FORTH layer context.
- */
-typedef struct forth_Context {
-    size_t sb_size;
-    size_t sb_capacity;
-    char* sb_data;
-} forth_Context;
-
-/*
  * struct forth_Token
  *  A token returned by get_word
  */
@@ -32,6 +22,48 @@ typedef struct forth_Token {
     forth_TokenType type;
     int64_t value;
 } forth_Token;
+
+/*
+ * forth_Index
+ *  A type alias for indexing.
+ *  It also allowes for a special value, FORTH_INVALID_INDEX that indicates an error.
+ */
+typedef size_t forth_Index;
+#define FORTH_INVALID_INDEX (~(forth_Index)0)
+
+/*
+ * struct forth_Record
+ *  A record of a word in the registry.
+ *  It holds all information about the word.
+ */
+typedef struct forth_Record {
+    char* word;
+    size_t word_length;
+    uint32_t hash;
+} forth_Record;
+
+/*
+ * struct forth_Registry
+ *  Collection of all registered words inside FORTH context.
+ */
+typedef struct forth_Registry {
+    forth_Index* indices;
+    forth_Record* records;
+    size_t capacity;
+    size_t size;
+} forth_Registry;
+
+/*
+ * struct forth_Context
+ *  The FORTH layer context.
+ */
+typedef struct forth_Context {
+    forth_Registry registry;
+
+    size_t sb_size;
+    size_t sb_capacity;
+    char* sb_data;
+} forth_Context;
 
 /*
  * forth_reset
@@ -69,5 +101,35 @@ void forth_delete(forth_Context* ctx);
  *  Parses a single word from the input.
  */
 forth_Token forth_get_word(forth_Context* ctx, const char* in);
+
+/*
+ * forth_insert
+ *  Inserts a new word into the registry.
+ *
+ * Parameters:
+ *  - reg - the registry
+ *  - word - the word name
+ *  - len - the word name length (optional)
+ *
+ * Returns:
+ *  A pointer to the newly inserted word, or NULL if the word is already present.
+ */
+forth_Record* forth_insert(forth_Registry* reg, const char* word, size_t len);
+
+/*
+ * forth_find_ix, forth_find
+ *  Finds a record inside the registry.
+ *
+ * Parameters:
+ *  - reg - the registry
+ *  - word - the word name
+ *  - len - the word name length (optional)
+ *
+ * Returns:
+ *  forth_find returns a pointer to the record, or NULL if not found,
+ *  forth_find_ix returns the record index, or FORTH_INVALID_INDEX if not found.
+ */
+forth_Index forth_find_ix(forth_Registry* reg, const char* word, size_t len);
+forth_Record* forth_find(forth_Registry* reg, const char* word, size_t len);
 
 #endif //FORTH_H
