@@ -1,7 +1,10 @@
 #include <lchvm/lchvm.h>
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
+
 void lchvm_ensure_capacity(lchvm_Stack* s, size_t sz){
-	
 	assert(s);
 
 	if(sz > s->capacity - s->size){
@@ -11,7 +14,7 @@ void lchvm_ensure_capacity(lchvm_Stack* s, size_t sz){
 			new_cap = s->size + sz;
 		}
 
-		void *temp = realloc(s->data, new_cap * data_sz);
+		void *temp = realloc(s->data, new_cap * sizeof(*s->data));
 	
 		if(!temp){
 			fprintf(stderr, "memory reallocation failed\n");
