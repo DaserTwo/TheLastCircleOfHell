@@ -4,11 +4,19 @@
 #include <stdint.h>
 #include <stddef.h>
 
+/*
+ * union lchvm_Value
+ *  A value type of one element on stack (commonly refered as cell).
+ */
 typedef union lchvm_Value {
 	int64_t i64;
 	uint64_t u64;
 } lchvm_Value;
 
+/*
+ * struct lchvm_Stack
+ *  A FIFO structure.
+ */
 typedef struct lchvm_Stack {
 	lchvm_Value* data;
 	size_t size;
