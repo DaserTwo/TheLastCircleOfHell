@@ -3,8 +3,8 @@
 #include <ctype.h>
 #include <assert.h>
 
-forth_Token forth_get_word(forth_Context* ctx, const char* in){
-    assert(ctx && in);
+forth_Token forth_get_word(forth_Context* ctx){
+    assert(ctx);
 
     forth_reset(ctx);
 
@@ -13,12 +13,19 @@ forth_Token forth_get_word(forth_Context* ctx, const char* in){
         .value = 0
     };
 
+    const char* in = ctx->input;
+
+    if(!in)
+        return tok;
+
     while(*in && isspace(*in)){
         in++;
     }
 
-    if(!*in)
+    if(!*in){
+        ctx->input = NULL;
         return tok;
+    }
 
     tok.type = FORTH_TT_NUMBER;
 
@@ -78,6 +85,8 @@ forth_Token forth_get_word(forth_Context* ctx, const char* in){
         tok.type = FORTH_TT_WORD;
     else
         tok.value = value * sign;
+
+    ctx->input = in;
 
     return tok;
 }
