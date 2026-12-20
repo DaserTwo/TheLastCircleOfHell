@@ -4,6 +4,12 @@
 #include <stdlib.h>
 #include <assert.h>
 
+void forth_set_input(forth_Context* ctx, const char* in){
+    assert(ctx && in);
+
+    ctx->input = in;
+}
+
 void forth_reset(forth_Context* ctx){
     assert(ctx);
 
@@ -24,8 +30,8 @@ void forth_put(forth_Context* ctx, char ch){
         }
     }
 
-    ctx->sb_data[ctx->sb_size] = ch;
-    ctx->sb_data[ctx->sb_size++] = 0;
+    ctx->sb_data[ctx->sb_size++] = ch;
+    ctx->sb_data[ctx->sb_size] = 0;
 }
 
 void forth_delete(forth_Context* ctx){

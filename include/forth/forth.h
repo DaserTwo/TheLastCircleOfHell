@@ -60,10 +60,22 @@ typedef struct forth_Registry {
 typedef struct forth_Context {
     forth_Registry registry;
 
+    const char* input;
+
     size_t sb_size;
     size_t sb_capacity;
     char* sb_data;
 } forth_Context;
+
+/*
+ * forth_set_input
+ *  Changes the input buffer.
+ *
+ * Parameters:
+ *  - ctx - a pointer to FORTH context
+ *  - in - a new input
+ */
+void forth_set_input(forth_Context* ctx, const char* in);
 
 /*
  * forth_reset
@@ -100,7 +112,7 @@ void forth_delete(forth_Context* ctx);
  * forth_get_word
  *  Parses a single word from the input.
  */
-forth_Token forth_get_word(forth_Context* ctx, const char* in);
+forth_Token forth_get_word(forth_Context* ctx);
 
 /*
  * forth_insert
