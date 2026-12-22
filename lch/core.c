@@ -15,5 +15,6 @@
 } while(0)
 
 void lch_load_core(forth_Context* forth){
+    WORD("+", ADD);
     WORD(".", DNUM);
 }

@@ -12,6 +12,7 @@
 
 #define LCHVM_OP_HLT  0x0000
 #define LCHVM_OP_DNUM 0x0001
+#define LCHVM_OP_ADD  0x0002
 
 /*
  * union lchvm_Value
