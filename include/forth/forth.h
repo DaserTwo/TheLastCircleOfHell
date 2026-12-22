@@ -40,6 +40,7 @@ typedef struct forth_Record {
     char* word;
     size_t word_length;
     uint32_t hash;
+    uint64_t token;
 } forth_Record;
 
 /*

@@ -4,9 +4,20 @@
 #include <forth/forth.h>
 #include <lchvm/lchvm.h>
 
+#define FORTH_CODE(W, C) do { \
+    forth_Record* r = forth_insert(&forth.registry, W, sizeof(W) - 1); \
+    if(!r) { \
+        fprintf(stderr, "ERROR: Failed to insert a build-in: " W "\n"); \
+        abort(); \
+    } \
+    r->token = LCHVM_OP_##C; \
+} while(0)
+
 int main(void){
     forth_Context forth = {0};
     lchvm_Context vm = {0};
+
+    FORTH_CODE(".", DNUM);
 
     char* line = NULL;
     size_t line_sz = 0;
@@ -46,6 +57,7 @@ int main(void){
                         fprintf(stderr, "ERROR: IMPOSSIBLE\n");
                         abort();
                     }
+                    r->token = 0;
                     printf("INSERT: [0x%08X] %d:%.*s\n", r->hash, (int)r->word_length, (int)r->word_length, r->word);
                     ix = forth_find_ix(&forth.registry, forth.sb_data, forth.sb_size);
                 }
@@ -57,8 +69,9 @@ int main(void){
 
                 printf("INDEX: %lu\n", ix);
 
-                if(ix == 0){
-                    code[code_sz++] = LCHVM_OP_DNUM;
+                forth_Record* r = forth_find(&forth.registry, forth.sb_data, forth.sb_size);
+                if(r->token != 0){
+                    code[code_sz++] = r->token;
                     code[code_sz++] = LCHVM_OP_HLT;
                 }
             } else if(tok.type == FORTH_TT_NUMBER){
