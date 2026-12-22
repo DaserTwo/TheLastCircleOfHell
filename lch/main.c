@@ -1,23 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <forth/forth.h>
+#include <lch/lch.h>
 #include <lchvm/lchvm.h>
-
-#define FORTH_CODE(W, C) do { \
-    forth_Record* r = forth_insert(&forth.registry, W, sizeof(W) - 1); \
-    if(!r) { \
-        fprintf(stderr, "ERROR: Failed to insert a build-in: " W "\n"); \
-        abort(); \
-    } \
-    r->token = LCHVM_OP_##C; \
-} while(0)
 
 int main(void){
     forth_Context forth = {0};
     lchvm_Context vm = {0};
 
-    FORTH_CODE(".", DNUM);
+    lch_load_core(&forth);
 
     char* line = NULL;
     size_t line_sz = 0;
