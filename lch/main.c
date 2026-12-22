@@ -22,7 +22,7 @@ int main(void){
     char* line = NULL;
     size_t line_sz = 0;
 
-    uint64_t code[6] = {0};
+    uint64_t* code = NULL;
     size_t code_sz = 0;
 
     while(true) {
@@ -33,62 +33,15 @@ int main(void){
 
         forth_set_input(&forth, line);
 
-        forth_Token tok = {0};
+        int ret = 0;
         do {
-            tok = forth_get_word(&forth);
-            switch(tok.type){
-                case FORTH_TT_NONE:
-                    break;
-                case FORTH_TT_NUMBER:
-                    printf("NUMBER: %ld\n", tok.value);
-                    break;
-                case FORTH_TT_WORD:
-                    printf("WORD: '%.*s'\n", (int)forth.sb_size, forth.sb_data);
-                    break;
-            }
-
-            code_sz = 0;
-            if(tok.type == FORTH_TT_WORD){
-                forth_Index ix = forth_find_ix(&forth.registry, forth.sb_data, forth.sb_size);
-                if(ix == FORTH_INVALID_INDEX){
-                    fprintf(stderr, "Word not found: %.*s\n", (int)forth.sb_size, forth.sb_data);
-                    forth_Record* r = forth_insert(&forth.registry, forth.sb_data, forth.sb_size);
-                    if(!r){
-                        fprintf(stderr, "ERROR: IMPOSSIBLE\n");
-                        abort();
-                    }
-                    r->token = 0;
-                    printf("INSERT: [0x%08X] %d:%.*s\n", r->hash, (int)r->word_length, (int)r->word_length, r->word);
-                    ix = forth_find_ix(&forth.registry, forth.sb_data, forth.sb_size);
-                }
-
-                if(ix == FORTH_INVALID_INDEX){
-                    fprintf(stderr, "ERROR: IMPOSSIBLE 2\n");
-                    abort();
-                }
-
-                printf("INDEX: %lu\n", ix);
-
-                forth_Record* r = forth_find(&forth.registry, forth.sb_data, forth.sb_size);
-                if(r->token != 0){
-                    code[code_sz++] = r->token;
-                    code[code_sz++] = LCHVM_OP_HLT;
-                }
-            } else if(tok.type == FORTH_TT_NUMBER){
-                if(tok.value >> 63 != ((tok.value >> 62) & 1)){
-                    fprintf(stderr, "WARNING: Value %.*s is not representable in 63-bit!\n", (int)forth.sb_size, forth.sb_data);
-                }
-
-                code[code_sz++] = ((uint64_t)1 << 63) | tok.value;
-                code[code_sz++] = LCHVM_OP_HLT;
-            }
-
-            if(code_sz > 0){
+            ret = forth_compile(&forth, &code, &code_sz);
+            if(code_sz > 0 && ret == 0){
                 int err = lchvm_execute_code(&vm, code, code_sz);
                 if(err != LCHVM_EXIT_SUCCESS)
                     return err;
             }
-        } while(tok.type != FORTH_TT_NONE);
+        } while(ret == 0);
     }
 
     return 0;
