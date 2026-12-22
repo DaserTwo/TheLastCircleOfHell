@@ -1,0 +1,19 @@
+#include <lch/lch.h>
+
+#include <lchvm/lchvm.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define WORD(W, V) do { \
+    forth_Record* r = forth_insert(&forth->registry, W, sizeof(W) - 1); \
+    if(!r) { \
+        fprintf(stderr, "ERROR: Failed to load the word: CORE." W "\n"); \
+        abort(); \
+    } \
+    r->token = LCHVM_OP_##V; \
+} while(0)
+
+void lch_load_core(forth_Context* forth){
+    WORD(".", DNUM);
+}
