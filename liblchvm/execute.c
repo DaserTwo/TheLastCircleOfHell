@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <assert.h>
 
-int lchvm_execute_code(lchvm_Context* ctx, const uint16_t* code, size_t sz){
+int lchvm_execute_code(lchvm_Context* ctx, const uint64_t* code, size_t sz){
     assert(ctx && code);
 
     size_t ix = 0;
@@ -19,21 +19,14 @@ int lchvm_execute_code(lchvm_Context* ctx, const uint16_t* code, size_t sz){
     return LCHVM_EXIT_ERROR_UNHALTED;
 }
 
-int lchvm_execute1(lchvm_Context* ctx, uint16_t op){
+int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
     assert(ctx);
 
-    if(op & 0x8000){
-        // We have a PUSH-like!
+    if(op >> 63){
+        // We have a PUSH
         lchvm_Value top = {0};
-        if(op & 0x4000){
-            // It's EXT!!!
-            top = lchvm_pop(&ctx->data);
-        } else if(op & 0x2000) {
-            // We push negative value!
-            top.i64 = -1;
-        }
-
-        top.u64 = (top.u64 << 14) | (op & 0x3FFF);
+        top.u64 = op << 1;
+        top.i64 = top.i64 >> 1;
         lchvm_push(&ctx->data, top);
         return LCHVM_EXIT_SUCCESS;
     }

@@ -40,6 +40,7 @@ typedef struct forth_Record {
     char* word;
     size_t word_length;
     uint32_t hash;
+    uint64_t token;
 } forth_Record;
 
 /*
@@ -143,5 +144,24 @@ forth_Record* forth_insert(forth_Registry* reg, const char* word, size_t len);
  */
 forth_Index forth_find_ix(forth_Registry* reg, const char* word, size_t len);
 forth_Record* forth_find(forth_Registry* reg, const char* word, size_t len);
+
+/*
+ * forth_compile
+ *  Compiles FORTH to lchvm code.
+ *
+ * Parameters:
+ *  - ctx - the FORTH context
+ *  - code - a pointer to a dynamic array where the output code will be stored.
+ *  - code_sz - a poiter to the code buffer size
+ * 
+ * Returns:
+ *  - 0 - on success
+ *  - 1 - when the input is empty
+ *  - (-1) - on error
+ *
+ * Note:
+ *  This function allocates memory, it may fail and the memory should be freed.
+ */
+int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz);
 
 #endif //FORTH_H

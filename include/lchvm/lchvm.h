@@ -85,7 +85,7 @@ lchvm_Value lchvm_pop(lchvm_Stack* s);
  * Returns:
  *  Zero on success, any other value on error.
  */
-int lchvm_execute_code(lchvm_Context* ctx, const uint16_t* code, size_t sz);
+int lchvm_execute_code(lchvm_Context* ctx, const uint64_t* code, size_t sz);
 
 /*
  * lchvm_execute1
@@ -99,6 +99,6 @@ int lchvm_execute_code(lchvm_Context* ctx, const uint16_t* code, size_t sz);
  *  Zero on success, any other negative value on error.
  *  Exception: on HLT operation it returns 1.
  */
-int lchvm_execute1(lchvm_Context* ctx, uint16_t op);
+int lchvm_execute1(lchvm_Context* ctx, uint64_t op);
 
 #endif //LCHVM_H
