@@ -46,6 +46,15 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value v = { .u64 = a.u64 + b.u64 };
             lchvm_push(&ctx->data, v);
         } break;
+        case LCHVM_OP_HERE:
+        {
+            lchvm_push(&ctx->data, (lchvm_Value){ .u64 = ctx->allot.size });
+        } break;
+        case LCHVM_OP_ALLOT:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_allot(&ctx->allot, a.i64);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }

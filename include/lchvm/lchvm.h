@@ -10,9 +10,13 @@
 #define LCHVM_EXIT_ERROR_UNHALTED (-1)
 #define LCHVM_EXIT_ERROR_CODE     (-2)
 
-#define LCHVM_OP_HLT  0x0000
-#define LCHVM_OP_DNUM 0x0001
-#define LCHVM_OP_ADD  0x0002
+enum {
+    LCHVM_OP_HLT, 
+    LCHVM_OP_DNUM, 
+    LCHVM_OP_ADD, 
+    LCHVM_OP_HERE,
+    LCHVM_OP_ALLOT,
+};
 
 /*
  * union lchvm_Value
@@ -33,6 +37,12 @@ typedef struct lchvm_Stack {
 	size_t capacity;
 } lchvm_Stack;
 
+typedef struct lchvm_Space {
+    uint8_t* data;
+    size_t size;
+    size_t capacity;
+} lchvm_Space;
+
 /*
  * struct lchvm_Context
  *  The VM execution context.
@@ -40,6 +50,7 @@ typedef struct lchvm_Stack {
 typedef struct lchvm_Context {
     lchvm_Stack data;
     lchvm_Stack ret;
+    lchvm_Space allot;
 } lchvm_Context;
 
 /*
@@ -73,6 +84,19 @@ void lchvm_push(lchvm_Stack* s, lchvm_Value val);
  *  The poped value.
  */
 lchvm_Value lchvm_pop(lchvm_Stack* s);
+
+/*
+ * lchvm_allot
+ *  Works as ALLOT word.
+ *
+ *  Parameters:
+ *   - s - data space pointer
+ *   - sz - value to allot (in bytes)
+ *
+ *  Returns:
+ *   The HERE.
+ */
+size_t lchvm_allot(lchvm_Space* s, int64_t sz);
 
 /*
  * lchvm_execute_code
