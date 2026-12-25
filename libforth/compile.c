@@ -48,7 +48,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
 static inline void si_append(uint64_t** code, size_t* code_sz, size_t* sz, uint64_t op){
     if(*sz + 1 >= *code_sz){
         *code_sz = (*code_sz + 1) * 2;
-        *code = realloc(*code, *code_sz);
+        *code = realloc(*code, *code_sz * sizeof(op));
 
         if(!*code){
             fprintf(stderr, "ERROR: Failed to reallocate the code buffer!\n");
