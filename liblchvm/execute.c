@@ -219,6 +219,10 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             ctx->data.size = 0;
             ctx->ret.size = 0;
         } break;
+        case LCHVM_OP_SPACE:
+        {
+            putchar(' ');
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
