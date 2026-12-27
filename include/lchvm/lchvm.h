@@ -38,9 +38,12 @@ enum {
     LCHVM_OP_MOVE,
     LCHVM_OP_SUB,
     LCHVM_OP_DEC,
+    LCHVM_OP_EQU,
     LCHVM_OP_INC,
     LCHVM_OP_MIN,
 };
+
+#define LCHVM_OP_TRAP_IMM ((uint64_t)1 << 62)
 
 /*
  * union lchvm_Value
@@ -75,6 +78,9 @@ typedef struct lchvm_Context {
     lchvm_Stack data;
     lchvm_Stack ret;
     lchvm_Space allot;
+
+    void* trap_user;
+    int(*trap_handler)(void*, uint32_t);
 } lchvm_Context;
 
 /*

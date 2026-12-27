@@ -1,6 +1,8 @@
 #include <forth/forth.h>
 
 #include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <assert.h>
 
 forth_Token forth_get_word(forth_Context* ctx){
@@ -109,4 +111,34 @@ forth_Token forth_get_word(forth_Context* ctx){
     ctx->input = in;
 
     return tok;
+}
+
+void forth_get_quote(forth_Context* ctx){
+    assert(ctx);
+
+    forth_reset(ctx);
+
+    const char* in = ctx->input;
+
+    if(!in || !*in){
+        fprintf(stderr, "ERROR: Failed to parse a quote sequence, no input.\n");
+        abort();
+    }
+
+    if(isspace(*in))
+        in++;
+    
+    while(*in && *in != '\"'){
+        forth_put(ctx, *in);
+        in++;
+    }
+
+    if(*in != '\"'){
+        fprintf(stderr, "ERROR: Failed to parse a quote sequence, no ending quote.\n");
+        abort();
+    }
+
+    in++;
+
+    ctx->input = in;
 }
