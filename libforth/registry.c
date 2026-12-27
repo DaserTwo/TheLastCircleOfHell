@@ -61,10 +61,7 @@ forth_Record* forth_insert(forth_Registry* reg, const char* word, size_t len){
         .hash = hash,
     };
 
-    if(q < reg->size - 1){
-        memmove(&reg->indices[q + 1], &reg->indices[q], (reg->size - q) * sizeof(*reg->indices));
-    }
-
+    memmove(&reg->indices[q + 1], &reg->indices[q], (reg->size - q) * sizeof(*reg->indices));
     reg->indices[q] = reg->size;
 
     reg->size++;

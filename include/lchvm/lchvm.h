@@ -16,6 +16,8 @@ enum {
     LCHVM_OP_ADD, 
     LCHVM_OP_HERE,
     LCHVM_OP_ALLOT,
+    LCHVM_OP_FETCH,
+    LCHVM_OP_STORE,
 };
 
 /*

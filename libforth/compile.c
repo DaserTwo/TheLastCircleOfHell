@@ -35,7 +35,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
 
     forth_Record* r = forth_find(&ctx->registry, ctx->sb_data, ctx->sb_size);
     if(!r){
-        fprintf(stderr, "ERROR: Word not found in registr: %.*s\n", (int)ctx->sb_size, ctx->sb_data);
+        fprintf(stderr, "ERROR: Word not found in register: %.*s\n", (int)ctx->sb_size, ctx->sb_data);
         return -1;
     }
 
