@@ -120,6 +120,7 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, a);
             lchvm_push(&ctx->data, c);
+            lchvm_push(&ctx->data, b);
         } break;
         case LCHVM_OP_SWAP:
         {
