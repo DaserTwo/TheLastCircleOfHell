@@ -40,6 +40,7 @@ enum {
     LCHVM_OP_DEC,
     LCHVM_OP_EQU,
     LCHVM_OP_INC,
+    LCHVM_OP_MIN,
 };
 
 #define LCHVM_OP_TRAP_IMM ((uint64_t)1 << 62)
