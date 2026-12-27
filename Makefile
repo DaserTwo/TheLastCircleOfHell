@@ -1,6 +1,14 @@
 BUILD ?= build
 FLAGS ?= -Wall -Wextra -Iinclude
 
+ifdef DEBUG
+	FLAGS += -DDEBUG -ggdb
+endif
+
+ifdef RELEASE
+	FLAGS += -DNODEBUG -O3
+endif
+
 dirs := $(BUILD)/obj/libforth $(BUILD)/obj/liblchvm $(BUILD)/obj/lch
 
 src := $(wildcard libforth/*.c) $(wildcard liblchvm/*.c) $(wildcard lch/*.c)
