@@ -42,4 +42,5 @@ void lch_load_core(forth_Context* forth){
     WORD("-", SUB);
     WORD("1-", DEC);
     WORD("1+", INC);
+    WORD("MAX", MAX);
 }

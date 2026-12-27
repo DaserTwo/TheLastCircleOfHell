@@ -292,6 +292,14 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 	    v.u64 += 1;
 	    lchvm_push(&ctx->data, v);
 	}break;
+	case LCHVM_OP_MAX:
+	{	
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+	    if(a.i64 > b.i64) b.i64 = a.i64;   
+	    lchvm_push(&ctx->data, b);
+	}break;
+
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
