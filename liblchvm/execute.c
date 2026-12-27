@@ -111,6 +111,21 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, a);
             lchvm_push(&ctx->data, a);
+        case LCHVM_OP_ROT:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+            lchvm_Value c = lchvm_pop(&ctx->data);
+
+            lchvm_push(&ctx->data, a);
+            lchvm_push(&ctx->data, c);
+        case LCHVM_OP_SWAP:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            lchvm_push(&ctx->data, a);
+            lchvm_push(&ctx->data, b);
         } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;

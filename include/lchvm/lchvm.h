@@ -22,6 +22,7 @@ enum {
     LCHVM_OP_TWO_STAR,
     LCHVM_OP_ROT,
     LCHVM_OP_DUP,
+    LCHVM_OP_SWAP,
 };
 
 /*
