@@ -21,4 +21,5 @@ void lch_load_core(forth_Context* forth){
     WORD("ALLOT", ALLOT);
     WORD("@", FETCH);
     WORD("!", STORE);
+    WORD("MOD", MOD);
 }
