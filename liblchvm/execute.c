@@ -111,6 +111,7 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, a);
             lchvm_push(&ctx->data, a);
+        } break;
         case LCHVM_OP_ROT:
         {
             lchvm_Value a = lchvm_pop(&ctx->data);
@@ -119,6 +120,7 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, a);
             lchvm_push(&ctx->data, c);
+        } break;
         case LCHVM_OP_SWAP:
         {
             lchvm_Value a = lchvm_pop(&ctx->data);
@@ -126,6 +128,25 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, a);
             lchvm_push(&ctx->data, b);
+        } break;
+        case LCHVM_OP_SLASH_MOD:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            if(a.i64 == 0){
+              fprintf(stderr, "/MOD: division by zero\n");
+              abort();
+            }   
+
+            lchvm_Value rem = {0};
+            lchvm_Value quot = {0};
+
+            rem.i64 = b.i64 % a.i64;
+            quot.i64 = b.i64 / a.i64;
+
+            lchvm_push(&ctx->data, rem);
+            lchvm_push(&ctx->data, quot);
         } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;

@@ -26,4 +26,5 @@ void lch_load_core(forth_Context* forth){
     WORD("DUP", DUP);
     WORD("ROT", ROT);
     WORD("SWAP", SWAP);
+    WORD("/MOD", SLASH_MOD);
 }
