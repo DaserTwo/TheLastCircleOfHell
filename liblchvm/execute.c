@@ -181,6 +181,21 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, v);
         } break;
+        case LCHVM_OP_TYPE:
+        {
+            lchvm_Value len = lchvm_pop(&ctx->data);
+            lchvm_Value addr = lchvm_pop(&ctx->data);
+
+            if(len.u64 == 0)
+                break;
+
+            if(addr.u64 > ctx->allot.size || len.u64 > ctx->allot.size - addr.u64){
+                fprintf(stderr, "TYPE: invalid memory address\n");
+                abort();
+            }
+
+            fwrite(&ctx->allot.data[addr.u64], 1, len.u64, stdout);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
