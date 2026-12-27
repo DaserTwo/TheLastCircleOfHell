@@ -30,6 +30,7 @@ enum {
     LCHVM_OP_TYPE,
     LCHVM_OP_XOR,
     LCHVM_OP_OR,
+    LCHVM_OP_ABORT,
 };
 
 /*

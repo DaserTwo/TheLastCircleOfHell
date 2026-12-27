@@ -33,4 +33,5 @@ void lch_load_core(forth_Context* forth){
     WORD("TYPE", TYPE);
     WORD("XOR", XOR);
     WORD("OR", OR);
+    WORD("ABORT", ABORT);
 }
