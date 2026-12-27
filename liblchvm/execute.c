@@ -105,6 +105,12 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, v);
         } break;
+        case LCHVM_OP_DUP:
+        {     
+            lchvm_Value a = lchvm_pop(&ctx->data);
+
+            lchvm_push(&ctx->data, a);
+            lchvm_push(&ctx->data, a);
         case LCHVM_OP_ROT:
         {
             lchvm_Value a = lchvm_pop(&ctx->data);
