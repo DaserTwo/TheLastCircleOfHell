@@ -23,6 +23,11 @@ typedef struct forth_Token {
     int64_t value;
 } forth_Token;
 
+enum {
+    FORTH_TRAP_EXIT,
+    FORTH_TRAP_DOT_QUOTE,
+};
+
 /*
  * forth_Index
  *  A type alias for indexing.
@@ -39,8 +44,12 @@ typedef size_t forth_Index;
 typedef struct forth_Record {
     char* word;
     size_t word_length;
-    uint32_t hash;
     uint64_t token;
+    uint32_t hash;
+    enum {
+        FORTH_RT_TOKEN = 0,
+        FORTH_RT_TRAP,
+    } type;
 } forth_Record;
 
 /*
@@ -112,8 +121,26 @@ void forth_delete(forth_Context* ctx);
 /*
  * forth_get_word
  *  Parses a single word from the input.
+ *
+ * Parameters:
+ *  - ctx - a pointer to FORTH context
+ *
+ * Returns:
+ *  The parsed token.
  */
 forth_Token forth_get_word(forth_Context* ctx);
+
+/*
+ * forth_get_quote
+ *  Parses a quote sequence.
+ *
+ * Parameters:
+ *  - ctx - a pointer to FORTH context
+ *
+ * Notes:
+ *  Returns via sb buffer.
+ */
+void forth_get_quote(forth_Context* ctx);
 
 /*
  * forth_insert
@@ -163,5 +190,18 @@ forth_Record* forth_find(forth_Registry* reg, const char* word, size_t len);
  *  This function allocates memory, it may fail and the memory should be freed.
  */
 int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz);
+
+/*
+ * forth_trap_handler
+ *  Handles traps.
+ *
+ * Parameters:
+ *  - user - a user pointer (forth_Context)
+ *  - trap_no - the trap number
+ *
+ * Returns:
+ *  - 0 - on success
+ */
+int forth_trap_handler(void* user, uint32_t trap_no);
 
 #endif //FORTH_H

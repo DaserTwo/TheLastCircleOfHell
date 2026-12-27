@@ -33,6 +33,12 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         return LCHVM_EXIT_SUCCESS;
     }
 
+    if(op >> 62){
+        // We have a TRAP
+        uint32_t trap_op = op & 0xFFFFFFFF;
+        return ctx->trap_handler(ctx->trap_user, trap_op);
+    }
+
     switch(op){
         case LCHVM_OP_HLT:
             return LCHVM_EXIT_HLT;

@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <assert.h>
 
 static inline void si_append(uint64_t** code, size_t* code_sz, size_t* sz, uint64_t op);
@@ -30,6 +31,34 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
 
     assert(tok.type == FORTH_TT_WORD);
 
+    // TEMPROARY
+    // if(ctx->sb_size == 2 && strncmp(ctx->sb_data, ".\"", 2) == 0){
+    //     const char* in = ctx->input;
+    //     if(!*in){
+    //         fprintf(stderr, "ERROR: Expected end of quote.\n");
+    //         abort();
+    //     }
+    //     in++;
+    //
+    //     while(*in && *in != '\"'){
+    //         si_append(code, code_sz, &sz, ((uint64_t)1 << 63) | *in);
+    //         si_append(code, code_sz, &sz, LCHVM_OP_EMIT);
+    //         in++;
+    //     }
+    //
+    //     if(*in != '\"'){
+    //         fprintf(stderr, "ERROR: Expected end of quote.\n");
+    //         abort();
+    //     }
+    //
+    //     in++;
+    //
+    //     si_append(code, code_sz, &sz, LCHVM_OP_HLT);
+    //     ctx->input = in;
+    //
+    //     return 0;
+    // }
+
     // TODO: EXECUTE case
     // TODO: mode
 
@@ -39,7 +68,16 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
         return -1;
     }
 
-    si_append(code, code_sz, &sz, r->token);
+    switch(r->type){
+        case FORTH_RT_TOKEN:
+        case FORTH_RT_TRAP:
+            si_append(code, code_sz, &sz, r->token);
+            break;
+        default:
+            fprintf(stderr, "UNREACHABLE!!!\n");
+            abort();
+    }
+
     si_append(code, code_sz, &sz, LCHVM_OP_HLT);
 
     return 0;
