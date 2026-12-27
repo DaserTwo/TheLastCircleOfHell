@@ -33,6 +33,7 @@ enum {
     LCHVM_OP_ABORT,
     LCHVM_OP_SPACE,
     LCHVM_OP_GREATER_THAN,
+    LCHVM_OP_TWO_SLASH,
 };
 
 /*
