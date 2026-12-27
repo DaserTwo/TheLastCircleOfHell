@@ -39,6 +39,8 @@ enum {
     LCHVM_OP_SUB,
 };
 
+#define LCHVM_OP_TRAP_IMM ((uint64_t)1 << 62)
+
 /*
  * union lchvm_Value
  *  A value type of one element on stack (commonly refered as cell).
@@ -72,6 +74,9 @@ typedef struct lchvm_Context {
     lchvm_Stack data;
     lchvm_Stack ret;
     lchvm_Space allot;
+
+    void* trap_user;
+    int(*trap_handler)(void*, uint32_t);
 } lchvm_Context;
 
 /*
