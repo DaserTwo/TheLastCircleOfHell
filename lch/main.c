@@ -13,6 +13,7 @@ int main(void){
     vm.trap_handler = forth_trap_handler;
 
     lch_load_core(&forth);
+    lch_load_tools(&forth);
 
     char* line = NULL;
     size_t line_sz = 0;
