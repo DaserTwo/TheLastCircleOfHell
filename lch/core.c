@@ -22,4 +22,5 @@ void lch_load_core(forth_Context* forth){
     WORD("@", FETCH);
     WORD("!", STORE);
     WORD("MOD", MOD);
+    WORD("2*", TWO_STAR);
 }
