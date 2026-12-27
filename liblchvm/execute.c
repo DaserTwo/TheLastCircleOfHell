@@ -120,6 +120,7 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, a);
             lchvm_push(&ctx->data, c);
+            lchvm_push(&ctx->data, b);
         } break;
         case LCHVM_OP_SWAP:
         {
@@ -158,6 +159,25 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value b = lchvm_pop(&ctx->data);
 
             lchvm_Value v = { .u64 = a.u64 * b.u64 };
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_STAR_SLASH:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+            lchvm_Value c = lchvm_pop(&ctx->data);
+
+            if(a.i64 == 0){
+                fprintf(stderr, "*/: division by zero\n");
+                abort();
+            }
+
+            __int128 result = (__int128)c.i64 * b.i64;
+            result /= a.i64;
+
+            lchvm_Value v = {0};
+            v.i64 = (int64_t)result;
 
             lchvm_push(&ctx->data, v);
         } break;
