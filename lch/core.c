@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <assert.h>
 
 #define WORD(W, V) do { \
     forth_Record* r = forth_insert(&forth->registry, W, sizeof(W) - 1); \
@@ -26,6 +27,8 @@
 } while(0)
 
 void lch_load_core(forth_Context* forth){
+    assert(forth);
+
     WORD("+", ADD);
     WORD(".", DNUM);
     WORD("HERE", HERE);

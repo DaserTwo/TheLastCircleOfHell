@@ -24,4 +24,13 @@ void lch_load_forth(void);
  */
 void lch_load_core(forth_Context* forth);
 
+/*
+ * lch_load_tools
+ *  Loads the FORTH TOOLS module.
+ *
+ * Parameters:
+ *  - forth - the FORTH context.
+ */
+void lch_load_tools(forth_Context* forth);
+
 #endif //LCH_H
