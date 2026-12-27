@@ -2,7 +2,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <assert.h>
+
 
 int lchvm_execute_code(lchvm_Context* ctx, const uint64_t* code, size_t sz){
     assert(ctx && code);
@@ -222,6 +224,50 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         case LCHVM_OP_SPACE:
         {
             putchar(' ');
+        } break;
+        case LCHVM_OP_GREATER_THAN:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            lchvm_Value v = {0};
+
+            v.u64 = b.i64 > a.i64 ? UINT64_MAX : 0;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_TWO_SLASH:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value v = {0};
+
+            v.u64 = (a.u64 >> 1) | (a.u64 & (1ULL << 63));
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_MOVE:
+        {
+            lchvm_Value len = lchvm_pop(&ctx->data);
+            lchvm_Value dest = lchvm_pop(&ctx->data);
+            lchvm_Value src = lchvm_pop(&ctx->data);
+
+            if(src.u64 > ctx->allot.size ||
+               len.u64 > ctx->allot.size - src.u64){
+                fprintf(stderr, "MOVE: invalid source address\n");
+                abort();
+            }
+
+            if(dest.u64 > ctx->allot.size ||
+               len.u64 > ctx->allot.size - dest.u64){
+                fprintf(stderr, "MOVE: invalid destination address\n");
+                abort();
+            }
+
+            memmove(
+                &ctx->allot.data[dest.u64],
+                &ctx->allot.data[src.u64],
+                len.u64
+            );
         } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
