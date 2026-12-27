@@ -29,9 +29,31 @@ forth_Token forth_get_word(forth_Context* ctx){
 
     tok.type = FORTH_TT_NUMBER;
 
+    int is_number = 0;
+
     int sign = 1;
     int base = 10;
     uint64_t value = 0;
+
+    if(*in == '\''){
+        is_number = -1;
+
+        forth_put(ctx, *in);
+        in++;
+        if(*in && !isspace(*in)){
+            char ch = *in;
+            forth_put(ctx, ch);
+            in++;
+            if(*in == '\''){
+                forth_put(ctx, *in);
+                in++;
+                if(!*in || isspace(*in)){
+                    is_number = 1;
+                    value = ch;
+                }
+            }
+        }
+    }
 
     if(*in == '#'){
         forth_put(ctx, *in);
@@ -55,8 +77,6 @@ forth_Token forth_get_word(forth_Context* ctx){
         forth_put(ctx, *in);
         in++;
     }
-
-    int is_number = 0;
 
     while(*in && !isspace(*in)){
         char ch =*in;
