@@ -223,6 +223,26 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         {
             putchar(' ');
         } break;
+        case LCHVM_OP_GREATER_THAN:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            lchvm_Value v = {0};
+
+            v.u64 = b.i64 > a.i64 ? UINT64_MAX : 0;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_TWO_SLASH:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value v = {0};
+
+            v.u64 = (a.u64 >> 1) | (a.u64 & (1ULL << 63));
+
+            lchvm_push(&ctx->data, v);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
