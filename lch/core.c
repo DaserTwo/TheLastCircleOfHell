@@ -41,4 +41,5 @@ void lch_load_core(forth_Context* forth){
     WORD("MOVE", MOVE);
     WORD("-", SUB);
     WORD("1-", DEC);
+    WORD("1+", INC);
 }
