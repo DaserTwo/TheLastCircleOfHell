@@ -51,6 +51,8 @@ void lch_load_core(forth_Context* forth){
     WORD("2/", TWO_SLASH);
     WORD("MOVE", MOVE);
     WORD("-", SUB);
+    WORD("1-", DEC);
+    WORD("1+", INC);
 
     TRAP(".\"", DOT_QUOTE);
 }
