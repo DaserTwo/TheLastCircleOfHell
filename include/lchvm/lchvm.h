@@ -37,6 +37,7 @@ enum {
     LCHVM_OP_TWO_SLASH,
     LCHVM_OP_MOVE,
     LCHVM_OP_SUB,
+    LCHVM_OP_DEC,
 };
 
 /*
