@@ -24,6 +24,7 @@ enum {
     LCHVM_OP_DUP,
     LCHVM_OP_SWAP,
     LCHVM_OP_SLASH_MOD,
+    LCHVM_OP_DROP,
 };
 
 /*
