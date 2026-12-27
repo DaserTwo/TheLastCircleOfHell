@@ -35,4 +35,5 @@ void lch_load_core(forth_Context* forth){
     WORD("OR", OR);
     WORD("ABORT", ABORT);
     WORD("SPACE", SPACE);
+    WORD(">", GREATER_THAN);
 }
