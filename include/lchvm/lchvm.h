@@ -29,6 +29,9 @@ enum {
     LCHVM_OP_STAR_SLASH,
     LCHVM_OP_TYPE,
     LCHVM_OP_XOR,
+    LCHVM_OP_OR,
+    LCHVM_OP_ABORT,
+    LCHVM_OP_SPACE,
 };
 
 /*
