@@ -17,6 +17,7 @@ enum {
     LCHVM_OP_HERE,
     LCHVM_OP_ALLOT,
     LCHVM_OP_MOD,
+    LCHVM_OP_TWO_STAR,
 };
 
 /*

@@ -20,4 +20,5 @@ void lch_load_core(forth_Context* forth){
     WORD("HERE", HERE);
     WORD("ALLOT", ALLOT);
     WORD("MOD", MOD);
+    WORD("2*", TWO_STAR);
 }
