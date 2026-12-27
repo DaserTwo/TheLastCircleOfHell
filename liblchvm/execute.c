@@ -148,6 +148,10 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_push(&ctx->data, rem);
             lchvm_push(&ctx->data, quot);
         } break;
+        case LCHVM_OP_DROP:
+        {
+            lchvm_pop(&ctx->data);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
