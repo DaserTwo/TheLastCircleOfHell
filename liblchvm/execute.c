@@ -56,6 +56,34 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value a = lchvm_pop(&ctx->data);
             lchvm_allot(&ctx->allot, a.i64);
         } break;
+        case LCHVM_OP_FETCH:
+        {
+            lchvm_Value addr = lchvm_pop(&ctx->data);
+            if(addr.u64 + 8 > ctx->allot.size){
+                fprintf(stderr, "Failed to fetch from an address for ALLOT: 0x%016lX\n", addr.u64);
+                abort();
+            }
+            
+            lchvm_Value v = { .u64 = 0 };
+            for(int i = 0; i < 8; i++){
+                v.u64 = (v.u64 << 8) | ctx->allot.data[addr.u64 + i];
+            }
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_STORE:
+        {
+            lchvm_Value addr = lchvm_pop(&ctx->data);
+            if(addr.u64 + 8 > ctx->allot.size){
+                fprintf(stderr, "Failed to store to an address for ALLOT: 0x%016lX\n", addr.u64);
+                abort();
+            }
+            
+            lchvm_Value v = lchvm_pop(&ctx->data);
+            for(int i = 0; i < 8; i++){
+                ctx->allot.data[addr.u64 + i] = (v.u64 >> (8*(7 - i))) & 0xFF;
+            }
+        } break;
         case LCHVM_OP_MOD:
         {
             lchvm_Value a = lchvm_pop(&ctx->data);
