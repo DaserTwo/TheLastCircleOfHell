@@ -39,6 +39,7 @@ enum {
     LCHVM_OP_SUB,
     LCHVM_OP_DEC,
     LCHVM_OP_INC,
+    LCHVM_OP_MIN,
 };
 
 /*
