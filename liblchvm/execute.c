@@ -1,6 +1,7 @@
 #include <lchvm/lchvm.h>
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <assert.h>
 
 int lchvm_execute_code(lchvm_Context* ctx, const uint64_t* code, size_t sz){
@@ -44,6 +45,27 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value a = lchvm_pop(&ctx->data);
             lchvm_Value b = lchvm_pop(&ctx->data);
             lchvm_Value v = { .u64 = a.u64 + b.u64 };
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_HERE:
+        {
+            lchvm_push(&ctx->data, (lchvm_Value){ .u64 = ctx->allot.size });
+        } break;
+        case LCHVM_OP_ALLOT:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_allot(&ctx->allot, a.i64);
+        } break;
+        case LCHVM_OP_MOD:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+            if(a.i64 == 0){
+              fprintf(stderr, "MOD: division by zero\n");
+              abort();
+            }
+            lchvm_Value v = {0};
+            v.i64 = b.i64 % a.i64;
             lchvm_push(&ctx->data, v);
         } break;
         default:

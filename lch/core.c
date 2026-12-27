@@ -17,4 +17,7 @@
 void lch_load_core(forth_Context* forth){
     WORD("+", ADD);
     WORD(".", DNUM);
+    WORD("HERE", HERE);
+    WORD("ALLOT", ALLOT);
+    WORD("MOD", MOD);
 }
