@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <assert.h>
 
 #define WORD(W, V) do { \
     forth_Record* r = forth_insert(&forth->registry, W, sizeof(W) - 1); \
@@ -11,10 +12,23 @@
         fprintf(stderr, "ERROR: Failed to load the word: CORE." W "\n"); \
         abort(); \
     } \
+    r->type = FORTH_RT_TOKEN; \
     r->token = LCHVM_OP_##V; \
 } while(0)
 
+#define TRAP(W, V) do { \
+    forth_Record* r = forth_insert(&forth->registry, W, sizeof(W) - 1); \
+    if(!r) { \
+        fprintf(stderr, "ERROR: Failed to load the word: CORE." W "\n"); \
+        abort(); \
+    } \
+    r->type = FORTH_RT_TRAP; \
+    r->token = FORTH_TRAP_##V | LCHVM_OP_TRAP_IMM; \
+} while(0)
+
 void lch_load_core(forth_Context* forth){
+    assert(forth);
+
     WORD("+", ADD);
     WORD(".", DNUM);
     WORD("HERE", HERE);
@@ -42,4 +56,7 @@ void lch_load_core(forth_Context* forth){
     WORD("-", SUB);
     WORD("1-", DEC);
     WORD("=", EQU);
+    WORD("1+", INC);
+
+    TRAP(".\"", DOT_QUOTE);
 }
