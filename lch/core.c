@@ -31,4 +31,5 @@ void lch_load_core(forth_Context* forth){
     WORD("*", MUL);
     WORD("*/", STAR_SLASH);
     WORD("TYPE", TYPE);
+    WORD("XOR", XOR);
 }
