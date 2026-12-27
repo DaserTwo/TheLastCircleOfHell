@@ -20,6 +20,7 @@ enum {
     LCHVM_OP_STORE,
     LCHVM_OP_MOD,
     LCHVM_OP_TWO_STAR,
+    LCHVM_OP_SWAP,
 };
 
 /*
