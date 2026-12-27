@@ -5,7 +5,6 @@
 #include <string.h>
 #include <assert.h>
 
-
 int lchvm_execute_code(lchvm_Context* ctx, const uint64_t* code, size_t sz){
     assert(ctx && code);
 

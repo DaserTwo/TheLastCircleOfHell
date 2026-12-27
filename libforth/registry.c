@@ -30,6 +30,12 @@ forth_Record* forth_insert(forth_Registry* reg, const char* word, size_t len){
             q = m == 0 ? 0 : (m - 1);
     }
 
+    if(p == q && p < reg->size){
+        forth_Index ix = reg->indices[p];
+        if(reg->records[ix].hash == hash && reg->records[ix].word_length == len && strncmp(word, reg->records[ix].word, len) == 0)
+            return NULL;
+    }
+
     // Now q is NEAR our destination and we know the word is not present
     while(q < reg->size && reg->records[reg->indices[q]].hash <= hash)
         q++;

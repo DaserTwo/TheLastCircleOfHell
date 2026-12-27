@@ -37,6 +37,15 @@ void forth_put(forth_Context* ctx, char ch){
 void forth_delete(forth_Context* ctx){
     assert(ctx);
 
+    for(size_t i = 0; i < ctx->registry.size; i++){
+        free(ctx->registry.records[i].word);
+    }
+
+    ctx->registry.size = 0;
+    ctx->registry.capacity = 0;
+    free(ctx->registry.indices);
+    free(ctx->registry.records);
+
     ctx->sb_size = 0;
     ctx->sb_capacity = 0;
     free(ctx->sb_data);
