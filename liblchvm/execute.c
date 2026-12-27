@@ -207,6 +207,12 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, v);
         } break;
+        case LCHVM_OP_EMIT:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+
+            putchar(a.u64 & 0xFF);
+        } break;
         case LCHVM_OP_OR:
         {
             lchvm_Value a = lchvm_pop(&ctx->data);
@@ -220,6 +226,7 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         {
             ctx->data.size = 0;
             ctx->ret.size = 0;
+            abort();
         } break;
         case LCHVM_OP_SPACE:
         {
@@ -251,14 +258,12 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value dest = lchvm_pop(&ctx->data);
             lchvm_Value src = lchvm_pop(&ctx->data);
 
-            if(src.u64 > ctx->allot.size ||
-               len.u64 > ctx->allot.size - src.u64){
+            if(src.u64 > ctx->allot.size || len.u64 > ctx->allot.size - src.u64){
                 fprintf(stderr, "MOVE: invalid source address\n");
                 abort();
             }
 
-            if(dest.u64 > ctx->allot.size ||
-               len.u64 > ctx->allot.size - dest.u64){
+            if(dest.u64 > ctx->allot.size || len.u64 > ctx->allot.size - dest.u64){
                 fprintf(stderr, "MOVE: invalid destination address\n");
                 abort();
             }
