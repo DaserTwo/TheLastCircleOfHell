@@ -58,6 +58,7 @@ void lch_load_core(forth_Context* forth){
     WORD("=", EQU);
     WORD("1+", INC);
     WORD("MIN", MIN);
+    WORD("<", LESS_THAN);
 
     TRAP(".\"", DOT_QUOTE);
 }
