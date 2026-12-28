@@ -314,6 +314,40 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 	    if(a.i64 < b.i64) b.i64 = a.i64;
 	    lchvm_push(&ctx->data, b);
 	}break;
+	case LCHVM_OP_LESS_THAN:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            lchvm_Value v = {0};
+
+            v.u64 = b.i64 < a.i64 ? UINT64_MAX : 0;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_LSHIFT:
+        {
+            lchvm_Value u = lchvm_pop(&ctx->data);
+            lchvm_Value x = lchvm_pop(&ctx->data);
+
+            if(u.u64 >= 64){
+                fprintf(stderr, "LSHIFT: shift count too large\n");
+                abort();
+            }
+
+            lchvm_Value v = {0};
+
+            v.u64 = x.u64 << u.u64;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_R_FETCH:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->ret);
+
+            lchvm_push(&ctx->ret, a);
+            lchvm_push(&ctx->data, a);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
