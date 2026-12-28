@@ -47,6 +47,7 @@ enum {
     LCHVM_OP_R_FETCH,
     LCHVM_OP_ZERO_EQUALS,
     LCHVM_OP_ZERO_LESS,
+    LCHVM_OP_STAR_SLASH_MOD,
 };
 
 #define LCHVM_OP_TRAP_IMM ((uint64_t)1 << 62)
