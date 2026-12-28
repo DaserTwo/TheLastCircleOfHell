@@ -58,7 +58,8 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
             break;
         case FORTH_MODE_COMPILATION:
         {
-            switch(r->type){
+            if(r->immidiete) si_append(code, code_sz, &sz, r->token);
+            else switch(r->type){
                 case FORTH_RT_TOKEN:
                     si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | r->token);
                     si_append(code, code_sz, &sz, LCHVM_OP_HERE);
