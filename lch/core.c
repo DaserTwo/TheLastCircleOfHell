@@ -62,6 +62,7 @@ void lch_load_core(forth_Context* forth){
     WORD("<", LESS_THAN);
     WORD("LSHIFT", LSHIFT);
     WORD("R@", R_FETCH);
+    WORD("0=", ZERO_EQUALS);
 
     TRAP(".\"", DOT_QUOTE);
 }
