@@ -31,6 +31,7 @@ typedef struct forth_Token {
 enum {
     FORTH_TRAP_DOT_QUOTE,
     FORTH_TRAP_CREATE,
+    FORTH_TRAP_TICK,
 };
 
 /*

@@ -16,6 +16,11 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
     switch(trap_no){
         case FORTH_TRAP_DOT_QUOTE:
         {
+            if(depth != 1){
+                fprintf(stderr, "ERROR: dot quote: Too deep retrap!\n");
+                return FORTH_EXIT_ERROR_RETRAP;
+            }
+
             forth_get_quote(ctx);
 
             for(size_t i = 0; i < ctx->sb_size; i++){
@@ -51,6 +56,49 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
                 default:
                     fprintf(stderr, "ERROR: CREATE: Too deep retrap!\n");
                     return FORTH_EXIT_ERROR_RETRAP;
+            }
+        } break;
+        case FORTH_TRAP_TICK:
+        {
+            if(depth != 1){
+                fprintf(stderr, "ERROR: tick: Too deep retrap!\n");
+                return FORTH_EXIT_ERROR_RETRAP;
+            }
+
+            forth_Token tok = forth_get_word(ctx);
+
+            if(tok.type == FORTH_TT_NUMBER){
+                // NOTE: This is not a strictly standard behavior,
+                //       but many FORTH implementations do just that
+                //       and we can too.
+                si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | tok.value);
+                si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | (uint64_t)1 << 62);
+                si_append(code, code_sz, &sz, LCHVM_OP_TWO_STAR);
+                si_append(code, code_sz, &sz, LCHVM_OP_OR);
+                si_append(code, code_sz, &sz, LCHVM_OP_HLT);
+                return FORTH_EXIT_SUCCESS;
+            }
+
+            if(tok.type != FORTH_TT_WORD){
+                fprintf(stderr, "ERROR: Expected a name!\n");
+                abort();
+            }
+
+            forth_Record* r = forth_find(&ctx->registry, ctx->sb_data, ctx->sb_size);
+            if(!r){
+                fprintf(stderr, "ERROR: Word is not defined: %.*s\n", (int)ctx->sb_size, ctx->sb_data);
+                abort();
+            }
+
+            if(r->type == FORTH_RT_TOKEN){
+                assert(r->token < (uint64_t)1 << 62);
+                si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | r->token);
+            } else {
+                si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | (r->token >> 1));
+                si_append(code, code_sz, &sz, LCHVM_OP_TWO_STAR);
+                if((r->token & 1)){
+                    si_append(code, code_sz, &sz, LCHVM_OP_INC);
+                }
             }
         } break;
         default:
