@@ -51,6 +51,7 @@ enum {
     LCHVM_OP_BYE,
     LCHVM_OP_TRAPARG,
     LCHVM_OP_RETRAP,
+    LCHVM_OP_EXECUTE,
 };
 
 #define LCHVM_OP_PUSH_IMM ((uint64_t)1 << 63)

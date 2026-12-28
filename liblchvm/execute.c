@@ -444,6 +444,11 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             ctx->trap_depth++;
             return ctx->trap(ctx);
         } break;
+        case LCHVM_OP_EXECUTE:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            return lchvm_execute1(ctx, a.u64);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
