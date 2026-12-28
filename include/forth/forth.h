@@ -8,6 +8,7 @@
 #define FORTH_EXIT_ERROR_TRAP   (-1)
 #define FORTH_EXIT_ERROR_WORD   (-2)
 #define FORTH_EXIT_ERROR_RETRAP (-3)
+#define FORTH_EXIT_ERROR_MODE   (-4)
 
 /*
  * enum forth_TokenType
@@ -32,6 +33,8 @@ enum {
     FORTH_TRAP_DOT_QUOTE,
     FORTH_TRAP_CREATE,
     FORTH_TRAP_TICK,
+    FORTH_TRAP_COLON,
+    FORTH_TRAP_SEMICOLON,
 };
 
 /*
@@ -56,6 +59,7 @@ typedef struct forth_Record {
         FORTH_RT_TOKEN = 0,
         FORTH_RT_TRAP,
         FORTH_RT_ADDRESS,
+        FORTH_RT_EXECUTABLE,
     } type;
 } forth_Record;
 
@@ -82,6 +86,11 @@ typedef struct forth_Context {
     size_t sb_size;
     size_t sb_capacity;
     char* sb_data;
+
+    enum {
+        FORTH_MODE_INTERPRETATION,
+        FORTH_MODE_COMPILATION,
+    } mode;
 } forth_Context;
 
 /*

@@ -101,6 +101,64 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
                 }
             }
         } break;
+        case FORTH_TRAP_COLON:
+        {
+            if(ctx->mode != FORTH_MODE_INTERPRETATION){
+                fprintf(stderr, "ERROR: FORTH context not in interpretation mode!\n");
+                return FORTH_EXIT_ERROR_MODE;
+            }
+
+            switch(depth){
+                case 1:
+                    si_append(code, code_sz, &sz, LCHVM_OP_HERE);
+                    si_append(code, code_sz, &sz, LCHVM_OP_TRAPARG);
+                    si_append(code, code_sz, &sz, LCHVM_OP_RETRAP);
+                    break;
+                case 2:
+                {
+                    forth_Token tok = forth_get_word(ctx);
+                    if(tok.type != FORTH_TT_WORD){
+                        fprintf(stderr, "ERROR: Expected a name!\n");
+                        abort();
+                    }
+
+                    forth_Record* r = forth_insert(&ctx->registry, ctx->sb_data, ctx->sb_size);
+                    if(!r){
+                        fprintf(stderr, "ERROR: Word redefinition: %.*s\n", (int)ctx->sb_size, ctx->sb_data);
+                        abort();
+                    }
+
+                    r->type = FORTH_RT_EXECUTABLE;
+                    r->token = LCHVM_OP_EXEC_IMM | arg;
+
+                    ctx->mode = FORTH_MODE_COMPILATION;
+                } break;
+                default:
+                    fprintf(stderr, "ERROR: colon: Too deep retrap!\n");
+                    return FORTH_EXIT_ERROR_RETRAP;
+            }
+        } break;
+        case FORTH_TRAP_SEMICOLON:
+        {
+            if(depth != 1){
+                fprintf(stderr, "ERROR: tick: Too deep retrap!\n");
+                return FORTH_EXIT_ERROR_RETRAP;
+            }
+
+            if(ctx->mode != FORTH_MODE_COMPILATION){
+                fprintf(stderr, "ERROR: FORTH context not in compilation mode!\n");
+                return FORTH_EXIT_ERROR_MODE;
+            }
+            
+            si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | LCHVM_OP_RET);
+            si_append(code, code_sz, &sz, LCHVM_OP_HERE);
+            // TODO: Change to ,
+            si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | 8);
+            si_append(code, code_sz, &sz, LCHVM_OP_ALLOT);
+            si_append(code, code_sz, &sz, LCHVM_OP_STORE);
+
+            ctx->mode = FORTH_MODE_INTERPRETATION;
+        } break;
         default:
             fprintf(stderr, "ERROR: Unknown trap number: %u\n", trap_no);
             return FORTH_EXIT_ERROR_TRAP;
