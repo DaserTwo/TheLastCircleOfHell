@@ -319,6 +319,13 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, v);
         } break;
+        case LCHVM_OP_R_FETCH:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->ret);
+
+            lchvm_push(&ctx->ret, a);
+            lchvm_push(&ctx->data, a);
+        } break;
         case LCHVM_OP_EQU:
         {
             lchvm_Value a = lchvm_pop(&ctx->data);
