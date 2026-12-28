@@ -141,7 +141,7 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
         case FORTH_TRAP_SEMICOLON:
         {
             if(depth != 1){
-                fprintf(stderr, "ERROR: tick: Too deep retrap!\n");
+                fprintf(stderr, "ERROR: semicolon: Too deep retrap!\n");
                 return FORTH_EXIT_ERROR_RETRAP;
             }
 
@@ -158,6 +158,34 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
             si_append(code, code_sz, &sz, LCHVM_OP_STORE);
 
             ctx->mode = FORTH_MODE_INTERPRETATION;
+        } break;
+        case FORTH_TRAP_LB:
+        {
+            if(depth != 1){
+                fprintf(stderr, "ERROR: left bracket: Too deep retrap!\n");
+                return FORTH_EXIT_ERROR_RETRAP;
+            }
+
+            if(ctx->mode != FORTH_MODE_COMPILATION){
+                fprintf(stderr, "ERROR: FORTH context not in compilation mode!\n");
+                return FORTH_EXIT_ERROR_MODE;
+            }
+
+            ctx->mode = FORTH_MODE_INTERPRETATION;
+        } break;
+        case FORTH_TRAP_RB:
+        {
+            if(depth != 1){
+                fprintf(stderr, "ERROR: right bracket: Too deep retrap!\n");
+                return FORTH_EXIT_ERROR_RETRAP;
+            }
+
+            if(ctx->mode != FORTH_MODE_INTERPRETATION){
+                fprintf(stderr, "ERROR: FORTH context not in interpretation mode!\n");
+                return FORTH_EXIT_ERROR_MODE;
+            }
+
+            ctx->mode = FORTH_MODE_COMPILATION;
         } break;
         default:
             fprintf(stderr, "ERROR: Unknown trap number: %u\n", trap_no);

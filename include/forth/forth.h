@@ -35,6 +35,8 @@ enum {
     FORTH_TRAP_TICK,
     FORTH_TRAP_COLON,
     FORTH_TRAP_SEMICOLON,
+    FORTH_TRAP_LB,
+    FORTH_TRAP_RB,
 };
 
 /*
@@ -55,13 +57,16 @@ typedef struct forth_Record {
     size_t word_length;
     uint64_t token;
     uint32_t hash;
-    enum {
-        FORTH_RT_TOKEN = 0,
-        FORTH_RT_TRAP,
-        FORTH_RT_ADDRESS,
-        FORTH_RT_EXECUTABLE,
-    } type;
+    uint8_t type;
+    uint8_t immidiete;
 } forth_Record;
+
+enum {
+    FORTH_RT_TOKEN = 0,
+    FORTH_RT_TRAP,
+    FORTH_RT_ADDRESS,
+    FORTH_RT_EXECUTABLE,
+};
 
 /*
  * struct forth_Registry
