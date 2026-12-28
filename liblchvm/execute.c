@@ -11,10 +11,15 @@ int lchvm_execute_code(lchvm_Context* ctx, const uint64_t* code, size_t sz){
     size_t ix = 0;
     while(ix < sz){
         int err = lchvm_execute1(ctx, code[ix]);
-        if(err == LCHVM_EXIT_HLT)
-            return LCHVM_EXIT_SUCCESS;
-        else if(err != LCHVM_EXIT_SUCCESS)
-            return err;
+        switch(err){
+            case LCHVM_EXIT_SUCCESS:
+                break;
+            case LCHVM_EXIT_HLT:
+                return LCHVM_EXIT_SUCCESS;
+            default:
+                return err;
+        }
+        
         ix++;
     }
 
@@ -35,8 +40,22 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
     if(op >> 62){
         // We have a TRAP
-        uint32_t trap_op = op & 0xFFFFFFFF;
-        return ctx->trap_handler(ctx->trap_user, trap_op);
+        
+        if(ctx->trap_no != 0){
+            fprintf(stderr, "ERROR: A trap trapped itself!!!\n");
+            abort();
+        }
+
+        ctx->trap_no = op & 0xFFFFFFFF;
+        if(ctx->trap_no){
+            fprintf(stderr, "ERROR: TRAP(0) termination.\n");
+            abort();
+        }
+
+        int err = ctx->trap(ctx);
+        ctx->trap_no = 0;
+
+        return err;
     }
 
     switch(op){
@@ -95,10 +114,12 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         {
             lchvm_Value a = lchvm_pop(&ctx->data);
             lchvm_Value b = lchvm_pop(&ctx->data);
+
             if(a.i64 == 0){
-              fprintf(stderr, "MOD: division by zero\n");
-              abort();
+                fprintf(stderr, "MOD: division by zero\n");
+                abort();
             }
+
             lchvm_Value v = {0};
             v.i64 = b.i64 % a.i64;
             lchvm_push(&ctx->data, v);
@@ -143,8 +164,8 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value b = lchvm_pop(&ctx->data);
 
             if(a.i64 == 0){
-              fprintf(stderr, "/MOD: division by zero\n");
-              abort();
+                fprintf(stderr, "/MOD: division by zero\n");
+                abort();
             }   
 
             lchvm_Value rem = {0};
@@ -286,7 +307,7 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value v = { .u64 = b.u64 - a.u64 };
             lchvm_push(&ctx->data, v);
         } break;
-	      case LCHVM_OP_DEC:
+	    case LCHVM_OP_DEC:
         {
             lchvm_Value v = lchvm_pop(&ctx->data);
             v.u64 -= 1;
@@ -373,6 +394,7 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, v_rem);
             lchvm_push(&ctx->data, v_quot);
+        } break;
         case LCHVM_OP_EQU:
         {
             lchvm_Value a = lchvm_pop(&ctx->data);
@@ -401,6 +423,11 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value b = lchvm_pop(&ctx->data);
             if(a.i64 < b.i64) b.i64 = a.i64;
             lchvm_push(&ctx->data, b);
+        } break;
+        case LCHVM_OP_BYE:
+        {
+            fprintf(stderr, "\n BYE!\n");
+            exit(0);
         } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;

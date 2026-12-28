@@ -29,5 +29,5 @@
 void lch_load_tools(forth_Context* forth){
     assert(forth);
 
-    TRAP("BYE", EXIT);
+    WORD("BYE", BYE);
 }

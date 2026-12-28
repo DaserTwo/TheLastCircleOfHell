@@ -4,6 +4,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define FORTH_EXIT_SUCCESS 0
+#define FORTH_EXIT_ERROR_TRAP (-1)
+#define FORTH_EXIT_ERROR_WORD (-2)
+
 /*
  * enum forth_TokenType
  *  Type of forth_Token
@@ -24,8 +28,7 @@ typedef struct forth_Token {
 } forth_Token;
 
 enum {
-    FORTH_TRAP_EXIT,
-    FORTH_TRAP_DOT_QUOTE,
+    FORTH_TRAP_DOT_QUOTE = 1,
 };
 
 /*
@@ -196,12 +199,14 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz);
  *  Handles traps.
  *
  * Parameters:
- *  - user - a user pointer (forth_Context)
+ *  - ctx - the FORTH context
  *  - trap_no - the trap number
+ *  - code - a pointer to a dynamic array where the output code will be stored.
+ *  - code_sz - a poiter to the code buffer size
  *
  * Returns:
  *  - 0 - on success
  */
-int forth_trap_handler(void* user, uint32_t trap_no);
+int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint64_t** code, size_t* code_sz);
 
 #endif //FORTH_H

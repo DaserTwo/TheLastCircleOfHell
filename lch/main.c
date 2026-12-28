@@ -5,12 +5,23 @@
 #include <lch/lch.h>
 #include <lchvm/lchvm.h>
 
+static int trap(lchvm_Context* vm){
+    // These can be static because trap cannot execute another trap.
+    static uint64_t* code;
+    static size_t code_sz;
+
+    int err = forth_trap_handler(vm->trap_user, vm->trap_no, &code, &code_sz);
+    if(err != FORTH_EXIT_SUCCESS) return err;
+
+    return lchvm_execute_code(vm, code, code_sz);
+}
+
 int main(void){
     forth_Context forth = {0};
     lchvm_Context vm = {0};
 
     vm.trap_user = &forth;
-    vm.trap_handler = forth_trap_handler;
+    vm.trap = trap;
 
     lch_load_core(&forth);
     lch_load_tools(&forth);
