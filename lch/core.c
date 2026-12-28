@@ -67,4 +67,5 @@ void lch_load_core(forth_Context* forth){
     WORD("*/MOD", STAR_SLASH_MOD);
 
     TRAP(".\"", DOT_QUOTE);
+    TRAP("CREATE", CREATE);
 }

@@ -10,7 +10,7 @@ static int trap(lchvm_Context* vm){
     static uint64_t* code;
     static size_t code_sz;
 
-    int err = forth_trap_handler(vm->trap_user, vm->trap_no, &code, &code_sz);
+    int err = forth_trap_handler(vm->trap_user, vm->trap_no, vm->trap_depth, vm->trap_arg, &code, &code_sz);
     if(err != FORTH_EXIT_SUCCESS) return err;
 
     return lchvm_execute_code(vm, code, code_sz);

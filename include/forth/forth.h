@@ -4,9 +4,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define FORTH_EXIT_SUCCESS 0
-#define FORTH_EXIT_ERROR_TRAP (-1)
-#define FORTH_EXIT_ERROR_WORD (-2)
+#define FORTH_EXIT_SUCCESS       0
+#define FORTH_EXIT_ERROR_TRAP   (-1)
+#define FORTH_EXIT_ERROR_WORD   (-2)
+#define FORTH_EXIT_ERROR_RETRAP (-3)
 
 /*
  * enum forth_TokenType
@@ -28,7 +29,8 @@ typedef struct forth_Token {
 } forth_Token;
 
 enum {
-    FORTH_TRAP_DOT_QUOTE = 1,
+    FORTH_TRAP_DOT_QUOTE,
+    FORTH_TRAP_CREATE,
 };
 
 /*
@@ -52,6 +54,7 @@ typedef struct forth_Record {
     enum {
         FORTH_RT_TOKEN = 0,
         FORTH_RT_TRAP,
+        FORTH_RT_ADDRESS,
     } type;
 } forth_Record;
 
@@ -207,6 +210,6 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz);
  * Returns:
  *  - 0 - on success
  */
-int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint64_t** code, size_t* code_sz);
+int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uint64_t arg, uint64_t** code, size_t* code_sz);
 
 #endif //FORTH_H

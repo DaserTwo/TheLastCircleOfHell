@@ -43,6 +43,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
     switch(r->type){
         case FORTH_RT_TOKEN:
         case FORTH_RT_TRAP:
+        case FORTH_RT_ADDRESS:
             si_append(code, code_sz, &sz, r->token);
             break;
         default:

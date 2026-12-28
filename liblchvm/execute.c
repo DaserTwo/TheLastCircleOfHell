@@ -40,20 +40,20 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
     if(op >> 62){
         // We have a TRAP
+        assert(ctx->trap);
         
-        if(ctx->trap_no != 0){
+        if(ctx->trap_depth != 0){
             fprintf(stderr, "ERROR: A trap trapped itself!!!\n");
             abort();
         }
 
+        ctx->trap_arg = 0;
+        ctx->trap_depth = 1;
         ctx->trap_no = op & 0xFFFFFFFF;
-        if(ctx->trap_no){
-            fprintf(stderr, "ERROR: TRAP(0) termination.\n");
-            abort();
-        }
 
         int err = ctx->trap(ctx);
         ctx->trap_no = 0;
+        ctx->trap_depth = 0;
 
         return err;
     }
@@ -428,6 +428,21 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         {
             fprintf(stderr, "\n BYE!\n");
             exit(0);
+        } break;
+        case LCHVM_OP_TRAPARG:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            ctx->trap_arg = a.u64;
+        } break;
+        case LCHVM_OP_RETRAP:
+        {
+            if(ctx->trap_depth == 0){
+                fprintf(stderr, "ERROR: Cannot retrap not trapped context!\n");
+                abort();
+            }
+
+            ctx->trap_depth++;
+            return ctx->trap(ctx);
         } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;

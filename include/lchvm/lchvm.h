@@ -49,6 +49,8 @@ enum {
     LCHVM_OP_ZERO_LESS,
     LCHVM_OP_STAR_SLASH_MOD,
     LCHVM_OP_BYE,
+    LCHVM_OP_TRAPARG,
+    LCHVM_OP_RETRAP,
 };
 
 #define LCHVM_OP_PUSH_IMM ((uint64_t)1 << 63)
@@ -93,7 +95,9 @@ typedef struct lchvm_Context {
     lchvm_Space allot;
 
     void* trap_user;
+    uint64_t trap_arg;
     uint32_t trap_no;
+    uint32_t trap_depth;
     int(*trap)(struct lchvm_Context*);
 } lchvm_Context;
 
