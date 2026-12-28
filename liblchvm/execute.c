@@ -335,6 +335,15 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, v);
         } break;
+        case LCHVM_OP_ZERO_LESS:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value v = {0};
+
+            v.u64 = (a.i64 < 0) ? UINT64_MAX : 0;
+
+            lchvm_push(&ctx->data, v);
+        } break;
         case LCHVM_OP_EQU:
         {
             lchvm_Value a = lchvm_pop(&ctx->data);
