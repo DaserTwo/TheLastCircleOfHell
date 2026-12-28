@@ -9,7 +9,11 @@ int main(void){
     forth_Context forth = {0};
     lchvm_Context vm = {0};
 
+    vm.trap_user = &forth;
+    vm.trap_handler = forth_trap_handler;
+
     lch_load_core(&forth);
+    lch_load_tools(&forth);
 
     char* line = NULL;
     size_t line_sz = 0;
