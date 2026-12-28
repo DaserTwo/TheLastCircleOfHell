@@ -9,6 +9,7 @@
 
 #define LCHVM_EXIT_ERROR_UNHALTED (-1)
 #define LCHVM_EXIT_ERROR_CODE     (-2)
+#define LCHVM_EXIT_ERROR_FETCH    (-3)
 
 enum {
     LCHVM_OP_HLT, 
@@ -52,10 +53,12 @@ enum {
     LCHVM_OP_TRAPARG,
     LCHVM_OP_RETRAP,
     LCHVM_OP_EXECUTE,
+    LCHVM_OP_RET,
 };
 
 #define LCHVM_OP_PUSH_IMM ((uint64_t)1 << 63)
 #define LCHVM_OP_TRAP_IMM ((uint64_t)1 << 62)
+#define LCHVM_OP_EXEC_IMM ((uint64_t)1 << 61)
 
 /*
  * union lchvm_Value
@@ -100,6 +103,8 @@ typedef struct lchvm_Context {
     uint32_t trap_no;
     uint32_t trap_depth;
     int(*trap)(struct lchvm_Context*);
+
+    uint64_t pc;
 } lchvm_Context;
 
 /*

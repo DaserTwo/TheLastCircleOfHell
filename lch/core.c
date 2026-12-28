@@ -70,4 +70,6 @@ void lch_load_core(forth_Context* forth){
     TRAP(".\"", DOT_QUOTE);
     TRAP("CREATE", CREATE);
     TRAP("'", TICK);
+    TRAP(":", COLON);
+    TRAP(";", SEMICOLON);
 }

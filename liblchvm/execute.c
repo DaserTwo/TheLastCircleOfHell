@@ -5,6 +5,8 @@
 #include <string.h>
 #include <assert.h>
 
+static inline int si_fetch(lchvm_Context* ctx, uint64_t* op);
+
 int lchvm_execute_code(lchvm_Context* ctx, const uint64_t* code, size_t sz){
     assert(ctx && code);
 
@@ -18,6 +20,24 @@ int lchvm_execute_code(lchvm_Context* ctx, const uint64_t* code, size_t sz){
                 return LCHVM_EXIT_SUCCESS;
             default:
                 return err;
+        }
+
+        uint64_t op = 0;
+        while(ctx->pc != 0){
+            fprintf(stderr, "[PC]: 0x%016lX\n", ctx->pc);
+            err = si_fetch(ctx, &op);
+            if(err != LCHVM_EXIT_SUCCESS)
+                return err;
+
+            err = lchvm_execute1(ctx, op);
+            switch(err){
+                case LCHVM_EXIT_SUCCESS:
+                    break;
+                case LCHVM_EXIT_HLT:
+                    return LCHVM_EXIT_SUCCESS;
+                default:
+                    return err;
+            }
         }
         
         ix++;
@@ -56,6 +76,14 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         ctx->trap_depth = 0;
 
         return err;
+    }
+
+    if(op >> 61){
+        // We have a EXEC
+        uint64_t addr = (op << 3) >> 3;
+        lchvm_push(&ctx->ret, (lchvm_Value){ .u64 = ctx->pc });
+        ctx->pc = addr;
+        return LCHVM_EXIT_SUCCESS;
     }
 
     switch(op){
@@ -449,9 +477,33 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value a = lchvm_pop(&ctx->data);
             return lchvm_execute1(ctx, a.u64);
         } break;
+        case LCHVM_OP_RET:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->ret);
+            ctx->pc = a.u64;
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
+
+    return LCHVM_EXIT_SUCCESS;
+}
+
+static inline int si_fetch(lchvm_Context* ctx, uint64_t* op){
+    uint64_t o = 0;
+
+    if(ctx->pc + 8 > ctx->allot.size){
+        fprintf(stderr, "ERROR: Failed to fetch instruction: 0x%016lX\n", ctx->pc);
+        return LCHVM_EXIT_ERROR_FETCH;
+    }
+
+    for(int i = 0; i < 8; i++){
+        o = (o << 8) | ctx->allot.data[ctx->pc + i];
+    }
+
+    ctx->pc += 8;
+
+    *op = o;
 
     return LCHVM_EXIT_SUCCESS;
 }
