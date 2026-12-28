@@ -314,6 +314,88 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 	    if(a.i64 < b.i64) b.i64 = a.i64;
 	    lchvm_push(&ctx->data, b);
 	}break;
+	case LCHVM_OP_LESS_THAN:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            lchvm_Value v = {0};
+
+            v.u64 = b.i64 < a.i64 ? UINT64_MAX : 0;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_LSHIFT:
+        {
+            lchvm_Value u = lchvm_pop(&ctx->data);
+            lchvm_Value x = lchvm_pop(&ctx->data);
+
+            if(u.u64 >= 64){
+                fprintf(stderr, "LSHIFT: shift count too large\n");
+                abort();
+            }
+
+            lchvm_Value v = {0};
+
+            v.u64 = x.u64 << u.u64;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_R_FETCH:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->ret);
+
+            lchvm_push(&ctx->ret, a);
+            lchvm_push(&ctx->data, a);
+        } break;
+        case LCHVM_OP_ZERO_EQUALS:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value v = {0};
+
+            v.u64 = (a.i64 == 0) ? UINT64_MAX : 0;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_ZERO_LESS:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value v = {0};
+
+            v.u64 = (a.i64 < 0) ? UINT64_MAX : 0;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_STAR_SLASH_MOD:
+        {
+            lchvm_Value c = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+            lchvm_Value a = lchvm_pop(&ctx->data);
+
+            if(c.i64 == 0){
+                fprintf(stderr, "*/MOD: division by zero\n");
+                abort();
+            }
+
+            __int128 product = (__int128)a.i64 * b.i64;
+
+            __int128 rem = product % c.i64;
+            __int128 quot = product / c.i64;
+
+            if(quot > INT64_MAX || quot < INT64_MIN){
+                fprintf(stderr, "*/MOD: quotient overflow\n");
+                abort();
+            }
+
+            lchvm_Value v_rem = {0};
+            lchvm_Value v_quot = {0};
+
+            v_rem.i64 = (int64_t)rem;
+            v_quot.i64 = (int64_t)quot;
+
+            lchvm_push(&ctx->data, v_rem);
+            lchvm_push(&ctx->data, v_quot);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
