@@ -286,37 +286,44 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value v = { .u64 = b.u64 - a.u64 };
             lchvm_push(&ctx->data, v);
         } break;
-	case LCHVM_OP_DEC:
-	{
-	    lchvm_Value v = lchvm_pop(&ctx->data);
-	    v.u64 -= 1;
-	    lchvm_push(&ctx->data, v);
-	}break;
-  case LCHVM_OP_EQU:
-  {
-      lchvm_Value a = lchvm_pop(&ctx->data);
-      lchvm_Value b = lchvm_pop(&ctx->data);
+	      case LCHVM_OP_DEC:
+        {
+            lchvm_Value v = lchvm_pop(&ctx->data);
+            v.u64 -= 1;
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_EQU:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
 
-      b.i64 = b.i64 == a.i64 ? -1 : 0;
+            b.i64 = b.i64 == a.i64 ? -1 : 0;
 
-      lchvm_push(&ctx->data, b);
-  } break;
-	case LCHVM_OP_INC:
-	{
-	    lchvm_Value v = lchvm_pop(&ctx->data);
-	    v.u64 += 1;
-	    lchvm_push(&ctx->data, v);
-	}break;
-	case LCHVM_OP_MIN:
-	{
-	    lchvm_Value a = lchvm_pop(&ctx->data);
-	    lchvm_Value b = lchvm_pop(&ctx->data);
-	    if(a.i64 < b.i64) b.i64 = a.i64;
-	    lchvm_push(&ctx->data, b);
-	}break;
+            lchvm_push(&ctx->data, b);
+        } break;
+        case LCHVM_OP_INC:
+        {
+            lchvm_Value v = lchvm_pop(&ctx->data);
+            v.u64 += 1;
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_MAX:
+        {	
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+            if(a.i64 > b.i64) b.i64 = a.i64;   
+            lchvm_push(&ctx->data, b);
+        } break;
+        case LCHVM_OP_MIN:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+            if(a.i64 < b.i64) b.i64 = a.i64;
+            lchvm_push(&ctx->data, b);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
-    }
+  }
 
     return LCHVM_EXIT_SUCCESS;
 }
