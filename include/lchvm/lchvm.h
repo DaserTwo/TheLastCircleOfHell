@@ -5,7 +5,7 @@
 #include <stddef.h>
 
 #define LCHVM_EXIT_SUCCESS 0
-#define LCHVM_EXIT_HLT 1
+#define LCHVM_EXIT_HLT     1
 
 #define LCHVM_EXIT_ERROR_UNHALTED (-1)
 #define LCHVM_EXIT_ERROR_CODE     (-2)
@@ -48,8 +48,12 @@ enum {
     LCHVM_OP_ZERO_EQUALS,
     LCHVM_OP_ZERO_LESS,
     LCHVM_OP_STAR_SLASH_MOD,
+    LCHVM_OP_BYE,
+    LCHVM_OP_TRAPARG,
+    LCHVM_OP_RETRAP,
 };
 
+#define LCHVM_OP_PUSH_IMM ((uint64_t)1 << 63)
 #define LCHVM_OP_TRAP_IMM ((uint64_t)1 << 62)
 
 /*
@@ -71,6 +75,10 @@ typedef struct lchvm_Stack {
 	size_t capacity;
 } lchvm_Stack;
 
+/*
+ * struct lchvm_Space
+ *  A dataspace as described in sepecs.
+ */
 typedef struct lchvm_Space {
     uint8_t* data;
     size_t size;
@@ -87,7 +95,10 @@ typedef struct lchvm_Context {
     lchvm_Space allot;
 
     void* trap_user;
-    int(*trap_handler)(void*, uint32_t);
+    uint64_t trap_arg;
+    uint32_t trap_no;
+    uint32_t trap_depth;
+    int(*trap)(struct lchvm_Context*);
 } lchvm_Context;
 
 /*

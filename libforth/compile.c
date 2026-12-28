@@ -26,51 +26,24 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
 
         si_append(code, code_sz, &sz, ((uint64_t)1 << 63) | tok.value);
         si_append(code, code_sz, &sz, LCHVM_OP_HLT);
-        return 0;
+        return FORTH_EXIT_SUCCESS;
     }
 
     assert(tok.type == FORTH_TT_WORD);
-
-    // TEMPROARY
-    // if(ctx->sb_size == 2 && strncmp(ctx->sb_data, ".\"", 2) == 0){
-    //     const char* in = ctx->input;
-    //     if(!*in){
-    //         fprintf(stderr, "ERROR: Expected end of quote.\n");
-    //         abort();
-    //     }
-    //     in++;
-    //
-    //     while(*in && *in != '\"'){
-    //         si_append(code, code_sz, &sz, ((uint64_t)1 << 63) | *in);
-    //         si_append(code, code_sz, &sz, LCHVM_OP_EMIT);
-    //         in++;
-    //     }
-    //
-    //     if(*in != '\"'){
-    //         fprintf(stderr, "ERROR: Expected end of quote.\n");
-    //         abort();
-    //     }
-    //
-    //     in++;
-    //
-    //     si_append(code, code_sz, &sz, LCHVM_OP_HLT);
-    //     ctx->input = in;
-    //
-    //     return 0;
-    // }
 
     // TODO: EXECUTE case
     // TODO: mode
 
     forth_Record* r = forth_find(&ctx->registry, ctx->sb_data, ctx->sb_size);
     if(!r){
-        fprintf(stderr, "ERROR: Word not found in register: %.*s\n", (int)ctx->sb_size, ctx->sb_data);
-        return -1;
+        fprintf(stderr, "ERROR: Word not found in registry: %.*s\n", (int)ctx->sb_size, ctx->sb_data);
+        return FORTH_EXIT_ERROR_WORD;
     }
 
     switch(r->type){
         case FORTH_RT_TOKEN:
         case FORTH_RT_TRAP:
+        case FORTH_RT_ADDRESS:
             si_append(code, code_sz, &sz, r->token);
             break;
         default:
@@ -80,7 +53,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
 
     si_append(code, code_sz, &sz, LCHVM_OP_HLT);
 
-    return 0;
+    return FORTH_EXIT_SUCCESS;
 }
 
 static inline void si_append(uint64_t** code, size_t* code_sz, size_t* sz, uint64_t op){
