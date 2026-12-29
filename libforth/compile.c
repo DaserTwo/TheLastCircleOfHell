@@ -20,7 +20,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
         return 1;
 
     if(tok.type == FORTH_TT_NUMBER){
-        if(tok.value >> 63 != ((tok.value >> 62) & 1)){
+        if(((tok.value >> 63) & 1) != ((tok.value >> 62) & 1)){
             fprintf(stderr, "WARNING: Value %.*s is not representable in 63-bit!\n", (int)ctx->sb_size, ctx->sb_data);
         }
 
@@ -87,7 +87,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
                 } break;
                 case FORTH_RT_ADDRESS:
                 case FORTH_RT_EXECUTABLE:
-                    si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | ((LCHVM_OP_PUSH_IMM | r->token) >> 1));
+                    si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | (r->token >> 1));
                     si_append(code, code_sz, &sz, LCHVM_OP_TWO_STAR);
                     if(r->token & 1) si_append(code, code_sz, &sz, LCHVM_OP_INC);
                     si_append(code, code_sz, &sz, LCHVM_OP_COMMA);
@@ -97,6 +97,9 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
                     abort();
             }
         } break;
+        default:
+            fprintf(stderr, "UNREACHABLE!!!\n");
+            abort();
     }
 
     si_append(code, code_sz, &sz, LCHVM_OP_HLT);
