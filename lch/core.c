@@ -96,6 +96,7 @@ void lch_load_core(forth_Context* forth){
     WORD("2DUP", TWO_DUP);
     WORD("2!", TWO_STORE);
     WORD(",", COMMA);
+    WORD("2OVER", 2OVER);
 
     TRAP(".\"", DOT_QUOTE);
     TRAP("CREATE", CREATE);
