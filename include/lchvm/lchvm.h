@@ -54,6 +54,11 @@ enum {
     LCHVM_OP_RETRAP,
     LCHVM_OP_EXECUTE,
     LCHVM_OP_RET,
+    LCHVM_OP_U_LESS_THAN,
+    LCHVM_OP_SPACES,
+    LCHVM_OP_S_TO_D,
+    LCHVM_OP_INVERT,
+    LCHVM_OP_FILL,
 };
 
 #define LCHVM_OP_PUSH_IMM ((uint64_t)1 << 63)
