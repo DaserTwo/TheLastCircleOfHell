@@ -524,6 +524,22 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, v);
         } break;
+        case LCHVM_OP_FILL:
+        {
+            lchvm_Value c = lchvm_pop(&ctx->data);
+            lchvm_Value u = lchvm_pop(&ctx->data);
+            lchvm_Value addr = lchvm_pop(&ctx->data);
+
+            if(u.u64 > ctx->allot.size ||
+               addr.u64 > ctx->allot.size - u.u64){
+                fprintf(stderr, "FILL: address out of bounds\n");
+                abort();
+            }
+
+            for(uint64_t i = 0; i < u.u64; i++){
+                ctx->allot.data[addr.u64 + i] = (uint8_t)c.u64;
+            }
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }

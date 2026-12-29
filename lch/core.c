@@ -83,6 +83,7 @@ void lch_load_core(forth_Context* forth){
     WORD("SPACES", SPACES);
     WORD("S>D", S_TO_D); 
     WORD("INVERT", INVERT);
+    WORD("FILL", FILL);
 
     TRAP(".\"", DOT_QUOTE);
     TRAP("CREATE", CREATE);
