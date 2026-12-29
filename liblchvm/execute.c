@@ -482,6 +482,48 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value a = lchvm_pop(&ctx->ret);
             ctx->pc = a.u64;
         } break;
+        case LCHVM_OP_U_LESS_THAN:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            lchvm_Value v = {0};
+            v.u64 = b.u64 < a.u64 ? UINT64_MAX : 0;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_SPACES:
+        {
+            lchvm_Value n = lchvm_pop(&ctx->data);
+
+            if(n.i64 > 0){
+                for(int64_t i = 0; i < n.i64; i++){
+                    putchar(' ');
+                }
+            }
+        } break;
+        case LCHVM_OP_S_TO_D:
+        {
+            lchvm_Value n = lchvm_pop(&ctx->data);
+
+            lchvm_Value low = {0};
+            lchvm_Value high = {0};
+
+            low.i64 = n.i64;
+            high.i64 = n.i64 < 0 ? -1 : 0;
+
+            lchvm_push(&ctx->data, low);
+            lchvm_push(&ctx->data, high);
+        } break;
+        case LCHVM_OP_INVERT:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value v = {0};
+
+            v.u64 = ~a.u64;
+
+            lchvm_push(&ctx->data, v);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
