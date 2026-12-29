@@ -110,4 +110,5 @@ void lch_load_core(forth_Context* forth){
     TRAPi("(", PAREN);
     TRAPi("IF", IF);
     TRAPi("THEN", THEN);
+    TRAPi("ELSE", ELSE);
 }
