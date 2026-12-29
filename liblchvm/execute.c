@@ -492,6 +492,16 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, v);
         } break;
+        case LCHVM_OP_SPACES:
+        {
+            lchvm_Value n = lchvm_pop(&ctx->data);
+
+            if(n.i64 > 0){
+                for(int64_t i = 0; i < n.i64; i++){
+                    putchar(' ');
+                }
+            }
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
