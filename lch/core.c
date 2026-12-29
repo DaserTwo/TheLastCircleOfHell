@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <assert.h>
 
 #define WORD(W, V) do { \
     forth_Record* r = forth_insert(&forth->registry, W, sizeof(W) - 1); \
@@ -11,10 +12,36 @@
         fprintf(stderr, "ERROR: Failed to load the word: CORE." W "\n"); \
         abort(); \
     } \
+    r->type = FORTH_RT_TOKEN; \
+    r->immediate = 0; \
     r->token = LCHVM_OP_##V; \
 } while(0)
 
+#define TRAP(W, V) do { \
+    forth_Record* r = forth_insert(&forth->registry, W, sizeof(W) - 1); \
+    if(!r) { \
+        fprintf(stderr, "ERROR: Failed to load the word: CORE." W "\n"); \
+        abort(); \
+    } \
+    r->type = FORTH_RT_TRAP; \
+    r->immediate = 0; \
+    r->token = FORTH_TRAP_##V | LCHVM_OP_TRAP_IMM; \
+} while(0)
+
+#define TRAPi(W, V) do { \
+    forth_Record* r = forth_insert(&forth->registry, W, sizeof(W) - 1); \
+    if(!r) { \
+        fprintf(stderr, "ERROR: Failed to load the word: CORE." W "\n"); \
+        abort(); \
+    } \
+    r->type = FORTH_RT_TRAP; \
+    r->immediate = 1; \
+    r->token = FORTH_TRAP_##V | LCHVM_OP_TRAP_IMM; \
+} while(0)
+
 void lch_load_core(forth_Context* forth){
+    assert(forth);
+
     WORD("+", ADD);
     WORD(".", DNUM);
     WORD("HERE", HERE);
@@ -41,6 +68,37 @@ void lch_load_core(forth_Context* forth){
     WORD("MOVE", MOVE);
     WORD("-", SUB);
     WORD("1-", DEC);
+    WORD("=", EQU);
     WORD("1+", INC);
     WORD("R>", RTD);
+    WORD("MAX", MAX);
+    WORD("MIN", MIN);
+    WORD("<", LESS_THAN);
+    WORD("LSHIFT", LSHIFT);
+    WORD("R@", R_FETCH);
+    WORD("0=", ZERO_EQUALS);
+    WORD("0<", ZERO_LESS);
+    WORD("*/MOD", STAR_SLASH_MOD);
+    WORD("EXECUTE", EXECUTE);
+    WORD("U<", U_LESS_THAN);
+    WORD("SPACES", SPACES);
+    WORD("S>D", S_TO_D); 
+    WORD("INVERT", INVERT);
+    WORD("FILL", FILL);
+    WORD("COUNT", COUNT);
+    WORD("ALIGN", ALIGN);
+    WORD("2DUP", TWO_DUP);
+    WORD("2!", TWO_STORE);
+    WORD(",", COMMA);
+
+    TRAP(".\"", DOT_QUOTE);
+    TRAP("CREATE", CREATE);
+    TRAP("'", TICK);
+    TRAP(":", COLON);
+    TRAPi(";", SEMICOLON);
+    TRAPi("[", LB);
+    TRAP("]", RB);
+    TRAP("IMMEDIATE", IMMEDIATE);
+    TRAPi("[']", TICK);
+    TRAPi("(", PAREN);
 }

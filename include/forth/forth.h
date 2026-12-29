@@ -4,6 +4,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define FORTH_EXIT_SUCCESS       0
+#define FORTH_EXIT_ERROR_TRAP   (-1)
+#define FORTH_EXIT_ERROR_WORD   (-2)
+#define FORTH_EXIT_ERROR_RETRAP (-3)
+#define FORTH_EXIT_ERROR_MODE   (-4)
+
 /*
  * enum forth_TokenType
  *  Type of forth_Token
@@ -23,6 +29,18 @@ typedef struct forth_Token {
     int64_t value;
 } forth_Token;
 
+enum {
+    FORTH_TRAP_DOT_QUOTE,
+    FORTH_TRAP_CREATE,
+    FORTH_TRAP_TICK,
+    FORTH_TRAP_COLON,
+    FORTH_TRAP_SEMICOLON,
+    FORTH_TRAP_LB,
+    FORTH_TRAP_RB,
+    FORTH_TRAP_IMMEDIATE,
+    FORTH_TRAP_PAREN,
+};
+
 /*
  * forth_Index
  *  A type alias for indexing.
@@ -39,9 +57,18 @@ typedef size_t forth_Index;
 typedef struct forth_Record {
     char* word;
     size_t word_length;
-    uint32_t hash;
     uint64_t token;
+    uint32_t hash;
+    uint8_t type;
+    uint8_t immediate;
 } forth_Record;
+
+enum {
+    FORTH_RT_TOKEN = 0,
+    FORTH_RT_TRAP,
+    FORTH_RT_ADDRESS,
+    FORTH_RT_EXECUTABLE,
+};
 
 /*
  * struct forth_Registry
@@ -66,6 +93,11 @@ typedef struct forth_Context {
     size_t sb_size;
     size_t sb_capacity;
     char* sb_data;
+
+    enum {
+        FORTH_MODE_INTERPRETATION,
+        FORTH_MODE_COMPILATION,
+    } mode;
 } forth_Context;
 
 /*
@@ -112,8 +144,26 @@ void forth_delete(forth_Context* ctx);
 /*
  * forth_get_word
  *  Parses a single word from the input.
+ *
+ * Parameters:
+ *  - ctx - a pointer to FORTH context
+ *
+ * Returns:
+ *  The parsed token.
  */
 forth_Token forth_get_word(forth_Context* ctx);
+
+/*
+ * forth_get_quote
+ *  Parses a quote sequence.
+ *
+ * Parameters:
+ *  - ctx - a pointer to FORTH context
+ *
+ * Notes:
+ *  Returns via sb buffer.
+ */
+void forth_get_quote(forth_Context* ctx);
 
 /*
  * forth_insert
@@ -163,5 +213,20 @@ forth_Record* forth_find(forth_Registry* reg, const char* word, size_t len);
  *  This function allocates memory, it may fail and the memory should be freed.
  */
 int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz);
+
+/*
+ * forth_trap_handler
+ *  Handles traps.
+ *
+ * Parameters:
+ *  - ctx - the FORTH context
+ *  - trap_no - the trap number
+ *  - code - a pointer to a dynamic array where the output code will be stored.
+ *  - code_sz - a poiter to the code buffer size
+ *
+ * Returns:
+ *  - 0 - on success
+ */
+int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uint64_t arg, uint64_t** code, size_t* code_sz);
 
 #endif //FORTH_H

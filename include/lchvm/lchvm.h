@@ -5,10 +5,11 @@
 #include <stddef.h>
 
 #define LCHVM_EXIT_SUCCESS 0
-#define LCHVM_EXIT_HLT 1
+#define LCHVM_EXIT_HLT     1
 
 #define LCHVM_EXIT_ERROR_UNHALTED (-1)
 #define LCHVM_EXIT_ERROR_CODE     (-2)
+#define LCHVM_EXIT_ERROR_FETCH    (-3)
 
 enum {
     LCHVM_OP_HLT, 
@@ -38,9 +39,37 @@ enum {
     LCHVM_OP_MOVE,
     LCHVM_OP_SUB,
     LCHVM_OP_DEC,
+    LCHVM_OP_EQU,
     LCHVM_OP_INC,
     LCHVM_OP_RTD,
+    LCHVM_OP_MAX,
+    LCHVM_OP_MIN,
+    LCHVM_OP_LESS_THAN,
+    LCHVM_OP_LSHIFT,
+    LCHVM_OP_R_FETCH,
+    LCHVM_OP_ZERO_EQUALS,
+    LCHVM_OP_ZERO_LESS,
+    LCHVM_OP_STAR_SLASH_MOD,
+    LCHVM_OP_BYE,
+    LCHVM_OP_TRAPARG,
+    LCHVM_OP_RETRAP,
+    LCHVM_OP_EXECUTE,
+    LCHVM_OP_RET,
+    LCHVM_OP_U_LESS_THAN,
+    LCHVM_OP_SPACES,
+    LCHVM_OP_S_TO_D,
+    LCHVM_OP_INVERT,
+    LCHVM_OP_FILL,
+    LCHVM_OP_COUNT,
+    LCHVM_OP_ALIGN,
+    LCHVM_OP_TWO_DUP,
+    LCHVM_OP_TWO_STORE,
+    LCHVM_OP_COMMA,
 };
+
+#define LCHVM_OP_PUSH_IMM ((uint64_t)1 << 63)
+#define LCHVM_OP_TRAP_IMM ((uint64_t)1 << 62)
+#define LCHVM_OP_EXEC_IMM ((uint64_t)1 << 61)
 
 /*
  * union lchvm_Value
@@ -61,6 +90,10 @@ typedef struct lchvm_Stack {
 	size_t capacity;
 } lchvm_Stack;
 
+/*
+ * struct lchvm_Space
+ *  A dataspace as described in sepecs.
+ */
 typedef struct lchvm_Space {
     uint8_t* data;
     size_t size;
@@ -75,6 +108,14 @@ typedef struct lchvm_Context {
     lchvm_Stack data;
     lchvm_Stack ret;
     lchvm_Space allot;
+
+    void* trap_user;
+    uint64_t trap_arg;
+    uint32_t trap_no;
+    uint32_t trap_depth;
+    int(*trap)(struct lchvm_Context*);
+
+    uint64_t pc;
 } lchvm_Context;
 
 /*
