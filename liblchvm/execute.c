@@ -482,6 +482,12 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value a = lchvm_pop(&ctx->ret);
             ctx->pc = a.u64;
         } break;
+	case LCHVM_OP_DTR:
+	{
+	    
+	    lchvm_Value x = lchvm_pop(&ctx->data);
+	    lchvm_push(&ctx->ret, x);
+	}break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
