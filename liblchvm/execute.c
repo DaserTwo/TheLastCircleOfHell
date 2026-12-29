@@ -515,6 +515,15 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_push(&ctx->data, low);
             lchvm_push(&ctx->data, high);
         } break;
+        case LCHVM_OP_INVERT:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value v = {0};
+
+            v.u64 = ~a.u64;
+
+            lchvm_push(&ctx->data, v);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
