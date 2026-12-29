@@ -41,6 +41,7 @@ enum {
     LCHVM_OP_DEC,
     LCHVM_OP_EQU,
     LCHVM_OP_INC,
+    LCHVM_OP_RTD,
     LCHVM_OP_MAX,
     LCHVM_OP_MIN,
     LCHVM_OP_LESS_THAN,
@@ -55,11 +56,29 @@ enum {
     LCHVM_OP_EXECUTE,
     LCHVM_OP_RET,
     LCHVM_OP_OVER,
+    LCHVM_OP_DEP,
+    LCHVM_OP_RSHIFT,
+    LCHVM_OP_NEG,
+    LCHVM_OP_DIV,
+    LCHVM_OP_DTR,
+    LCHVM_OP_U_LESS_THAN,
+    LCHVM_OP_SPACES,
+    LCHVM_OP_S_TO_D,
+    LCHVM_OP_INVERT,
+    LCHVM_OP_FILL,
+    LCHVM_OP_COUNT,
+    LCHVM_OP_ALIGN,
+    LCHVM_OP_TWO_DUP,
+    LCHVM_OP_TWO_STORE,
+    LCHVM_OP_COMMA,
 };
 
 #define LCHVM_OP_PUSH_IMM ((uint64_t)1 << 63)
 #define LCHVM_OP_TRAP_IMM ((uint64_t)1 << 62)
 #define LCHVM_OP_EXEC_IMM ((uint64_t)1 << 61)
+#define LCHVM_OP_BR_IMM   ((uint64_t)1 << 60 | (uint64_t)0 << 59 | (uint64_t)0 << 58)
+#define LCHVM_OP_BT_IMM   ((uint64_t)1 << 60 | (uint64_t)1 << 59 | (uint64_t)1 << 58)
+#define LCHVM_OP_BF_IMM   ((uint64_t)1 << 60 | (uint64_t)1 << 59 | (uint64_t)0 << 58)
 
 /*
  * union lchvm_Value

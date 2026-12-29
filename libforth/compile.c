@@ -20,7 +20,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
         return 1;
 
     if(tok.type == FORTH_TT_NUMBER){
-        if(tok.value >> 63 != ((tok.value >> 62) & 1)){
+        if(((tok.value >> 63) & 1) != ((tok.value >> 62) & 1)){
             fprintf(stderr, "WARNING: Value %.*s is not representable in 63-bit!\n", (int)ctx->sb_size, ctx->sb_data);
         }
 
@@ -32,11 +32,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
                 si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | ((LCHVM_OP_PUSH_IMM | tok.value) >> 1));
                 si_append(code, code_sz, &sz, LCHVM_OP_TWO_STAR);
                 if(tok.value & 1) si_append(code, code_sz, &sz, LCHVM_OP_INC);
-                si_append(code, code_sz, &sz, LCHVM_OP_HERE);
-                // TODO: Change to ,
-                si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | 8);
-                si_append(code, code_sz, &sz, LCHVM_OP_ALLOT);
-                si_append(code, code_sz, &sz, LCHVM_OP_STORE);
+                si_append(code, code_sz, &sz, LCHVM_OP_COMMA);
                 break;
         }
         
@@ -62,11 +58,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
             else switch(r->type){
                 case FORTH_RT_TOKEN:
                     si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | r->token);
-                    si_append(code, code_sz, &sz, LCHVM_OP_HERE);
-                    // TODO: Change to ,
-                    si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | 8);
-                    si_append(code, code_sz, &sz, LCHVM_OP_ALLOT);
-                    si_append(code, code_sz, &sz, LCHVM_OP_STORE);
+                    si_append(code, code_sz, &sz, LCHVM_OP_COMMA);
                     break;
                 case FORTH_RT_TRAP:
                 {
@@ -88,31 +80,26 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
                             si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | trap_code[i]);
                         }
 
-                        si_append(code, code_sz, &sz, LCHVM_OP_HERE);
-                        // TODO: Change to ,
-                        si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | 8);
-                        si_append(code, code_sz, &sz, LCHVM_OP_ALLOT);
-                        si_append(code, code_sz, &sz, LCHVM_OP_STORE);
+                        si_append(code, code_sz, &sz, LCHVM_OP_COMMA);
                     }
 
                     free(trap_code);
                 } break;
                 case FORTH_RT_ADDRESS:
                 case FORTH_RT_EXECUTABLE:
-                    si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | ((LCHVM_OP_PUSH_IMM | r->token) >> 1));
+                    si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | (r->token >> 1));
                     si_append(code, code_sz, &sz, LCHVM_OP_TWO_STAR);
                     if(r->token & 1) si_append(code, code_sz, &sz, LCHVM_OP_INC);
-                    si_append(code, code_sz, &sz, LCHVM_OP_HERE);
-                    // TODO: Change to ,
-                    si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | 8);
-                    si_append(code, code_sz, &sz, LCHVM_OP_ALLOT);
-                    si_append(code, code_sz, &sz, LCHVM_OP_STORE);
+                    si_append(code, code_sz, &sz, LCHVM_OP_COMMA);
                     break;
                 default:
                     fprintf(stderr, "UNREACHABLE!!!\n");
                     abort();
             }
         } break;
+        default:
+            fprintf(stderr, "UNREACHABLE!!!\n");
+            abort();
     }
 
     si_append(code, code_sz, &sz, LCHVM_OP_HLT);
