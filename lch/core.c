@@ -80,6 +80,7 @@ void lch_load_core(forth_Context* forth){
     WORD("0<", ZERO_LESS);
     WORD("*/MOD", STAR_SLASH_MOD);
     WORD("EXECUTE", EXECUTE);
+    WORD("OVER", OVER);
     WORD("DEPTH", DEP);
     WORD("RSHIFT", RSHIFT);
     WORD("NEGATE", NEG);

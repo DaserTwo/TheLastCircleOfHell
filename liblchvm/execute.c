@@ -500,6 +500,15 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value a = lchvm_pop(&ctx->ret);
             ctx->pc = a.u64;
         } break;
+        case LCHVM_OP_OVER:
+        {
+            if(ctx->data.size < 2){
+                fprintf(stderr, "OVER: not enough values on the data stack!\n");
+                abort();
+            }	
+            lchvm_Value x = ctx->data.data[ctx->data.size - 2];
+            lchvm_push(&ctx->data, x);
+        } break;
         case LCHVM_OP_DEP:
         {
             lchvm_Value v = { .u64 = (uint64_t)ctx->data.size};
