@@ -560,6 +560,15 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_push(&ctx->data, c_addr);
             lchvm_push(&ctx->data, u);
         } break;
+        case LCHVM_OP_ALIGN:
+        {
+            size_t remainder = ctx->allot.size % 8;
+
+            if(remainder != 0){
+                size_t padding = 8 - remainder;
+                lchvm_allot(&ctx->allot, padding);
+            }
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
