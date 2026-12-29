@@ -487,6 +487,19 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value a = lchvm_pop(&ctx->ret);
             ctx->pc = a.u64;
         } break;
+        case LCHVM_OP_RSHIFT:
+        {
+            lchvm_Value u = lchvm_pop(&ctx->data);
+            lchvm_Value x = lchvm_pop(&ctx->data);
+
+            if(u.u64 >= 64){
+                fprintf(stderr, "RSHIFT: shift count to large!\n");
+                abort();
+            }
+
+            x.u64 = x.u64 >> u.u64;
+            lchvm_push(&ctx->data, x); 
+        } break;
         case LCHVM_OP_NEG:
         {	
             lchvm_Value v = lchvm_pop(&ctx->data);
