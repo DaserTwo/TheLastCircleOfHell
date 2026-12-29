@@ -487,6 +487,11 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value a = lchvm_pop(&ctx->ret);
             ctx->pc = a.u64;
         } break;
+        case LCHVM_OP_DEP:
+        {
+            lchvm_Value v = { .u64 = (uint64_t)ctx->data.size};
+            lchvm_push(&ctx->data, v);
+        } break;
         case LCHVM_OP_RSHIFT:
         {
             lchvm_Value u = lchvm_pop(&ctx->data);
