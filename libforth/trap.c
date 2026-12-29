@@ -151,11 +151,7 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
             }
             
             si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | LCHVM_OP_RET);
-            si_append(code, code_sz, &sz, LCHVM_OP_HERE);
-            // TODO: Change to ,
-            si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | 8);
-            si_append(code, code_sz, &sz, LCHVM_OP_ALLOT);
-            si_append(code, code_sz, &sz, LCHVM_OP_STORE);
+            si_append(code, code_sz, &sz, LCHVM_OP_COMMA);
 
             ctx->mode = FORTH_MODE_INTERPRETATION;
         } break;
