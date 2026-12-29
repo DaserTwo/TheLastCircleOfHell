@@ -682,18 +682,19 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
                     (a.u64 >> (8 * (7 - i))) & 0xFF;
             }
         } break;
-	case LCHVM_OP_2OVER:
-	{
-		if(ctx->data.size < 4){
-			fprintf(stderr, "2OVER: too few values on data stack!\n");
-			abort();
-		}
-		lchvm_Value a = ctx->data.data[ctx->data.size - 3];
-		lchvm_Value b = ctx->data.data[ctx->data.size - 4];
+	    case LCHVM_OP_2OVER:
+	    {
+	    	if(ctx->data.size < 4){
+	    		fprintf(stderr, "2OVER: too few values on data stack!\n");
+	    		abort();
+	    	}
 
-		lchvm_push(&ctx->data, a);
-		lchvm_push(&ctx->data, b);
-	} break;
+	    	lchvm_Value a = ctx->data.data[ctx->data.size - 3];
+	    	lchvm_Value b = ctx->data.data[ctx->data.size - 4];
+
+	    	lchvm_push(&ctx->data, a);
+	    	lchvm_push(&ctx->data, b);
+	    } break;
         default:
             fprintf(stderr, "ERROR: Unknown code: 0x%016lX\n", op);
             return LCHVM_EXIT_ERROR_CODE;
