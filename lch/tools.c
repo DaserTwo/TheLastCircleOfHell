@@ -13,7 +13,7 @@
         abort(); \
     } \
     r->type = FORTH_RT_TOKEN; \
-    r->immidiete = 0; \
+    r->immediate = 0; \
     r->token = LCHVM_OP_##V; \
 } while(0)
 
@@ -24,7 +24,7 @@
         abort(); \
     } \
     r->type = FORTH_RT_TRAP; \
-    r->immidiete = 0; \
+    r->immediate = 0; \
     r->token = FORTH_TRAP_##V | LCHVM_OP_TRAP_IMM; \
 } while(0)
 

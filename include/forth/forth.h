@@ -37,6 +37,7 @@ enum {
     FORTH_TRAP_SEMICOLON,
     FORTH_TRAP_LB,
     FORTH_TRAP_RB,
+    FORTH_TRAP_IMMEDIATE,
 };
 
 /*
@@ -58,7 +59,7 @@ typedef struct forth_Record {
     uint64_t token;
     uint32_t hash;
     uint8_t type;
-    uint8_t immidiete;
+    uint8_t immediate;
 } forth_Record;
 
 enum {
