@@ -70,6 +70,7 @@ void lch_load_core(forth_Context* forth){
     WORD("1-", DEC);
     WORD("=", EQU);
     WORD("1+", INC);
+    WORD("R>", RTD);
     WORD("MAX", MAX);
     WORD("MIN", MIN);
     WORD("<", LESS_THAN);

@@ -41,6 +41,7 @@ enum {
     LCHVM_OP_DEC,
     LCHVM_OP_EQU,
     LCHVM_OP_INC,
+    LCHVM_OP_RTD,
     LCHVM_OP_MAX,
     LCHVM_OP_MIN,
     LCHVM_OP_LESS_THAN,
