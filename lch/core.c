@@ -96,6 +96,7 @@ void lch_load_core(forth_Context* forth){
     WORD("2DUP", TWO_DUP);
     WORD("2!", TWO_STORE);
     WORD(",", COMMA);
+    WORD("2SWAP", 2SWAP);
     WORD("2OVER", 2OVER);
     WORD("2DROP", 2DROP);
 
@@ -111,4 +112,5 @@ void lch_load_core(forth_Context* forth){
     TRAPi("(", PAREN);
     TRAPi("IF", IF);
     TRAPi("THEN", THEN);
+    TRAPi("ELSE", ELSE);
 }
