@@ -38,6 +38,7 @@ enum {
     FORTH_TRAP_LB,
     FORTH_TRAP_RB,
     FORTH_TRAP_IMMEDIATE,
+    FORTH_TRAP_PAREN,
 };
 
 /*
