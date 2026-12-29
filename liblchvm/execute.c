@@ -335,7 +335,12 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value v = { .u64 = b.u64 - a.u64 };
             lchvm_push(&ctx->data, v);
         } break;
-	    case LCHVM_OP_DEC:
+        case LCHVM_OP_RTD:
+        {
+            lchvm_Value x = lchvm_pop(&ctx->ret);
+            lchvm_push(&ctx->data, x);
+        } break;
+        case LCHVM_OP_DEC:
         {
             lchvm_Value v = lchvm_pop(&ctx->data);
             v.u64 -= 1;
@@ -482,12 +487,161 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value a = lchvm_pop(&ctx->ret);
             ctx->pc = a.u64;
         } break;
-	case LCHVM_OP_NEG:
-	{	
-	    lchvm_Value v = lchvm_pop(&ctx->data);
-	    v.i64 *= -1;
-	    lchvm_push(&ctx->data, v);
-	}break;
+        case LCHVM_OP_NEG:
+        {	
+            lchvm_Value v = lchvm_pop(&ctx->data);
+            v.i64 *= -1;
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_DIV:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            if(a.i64 == 0){
+                fprintf(stderr, "ERROR: division by zero\n");
+                abort();
+            }
+
+            b.i64 = b.i64 / a.i64;
+            lchvm_push(&ctx->data, b);
+        } break;
+        case LCHVM_OP_DTR:
+        {
+            lchvm_Value x = lchvm_pop(&ctx->data);
+            lchvm_push(&ctx->ret, x);
+        } break;
+        case LCHVM_OP_U_LESS_THAN:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            lchvm_Value v = {0};
+            v.u64 = b.u64 < a.u64 ? UINT64_MAX : 0;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_SPACES:
+        {
+            lchvm_Value n = lchvm_pop(&ctx->data);
+
+            if(n.i64 > 0){
+                for(int64_t i = 0; i < n.i64; i++){
+                    putchar(' ');
+                }
+            }
+        } break;
+        case LCHVM_OP_S_TO_D:
+        {
+            lchvm_Value n = lchvm_pop(&ctx->data);
+
+            lchvm_Value low = {0};
+            lchvm_Value high = {0};
+
+            low.i64 = n.i64;
+            high.i64 = n.i64 < 0 ? -1 : 0;
+
+            lchvm_push(&ctx->data, low);
+            lchvm_push(&ctx->data, high);
+        } break;
+        case LCHVM_OP_INVERT:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value v = {0};
+
+            v.u64 = ~a.u64;
+
+            lchvm_push(&ctx->data, v);
+        } break;
+        case LCHVM_OP_FILL:
+        {
+            lchvm_Value c = lchvm_pop(&ctx->data);
+            lchvm_Value u = lchvm_pop(&ctx->data);
+            lchvm_Value addr = lchvm_pop(&ctx->data);
+
+            if(u.u64 > ctx->allot.size ||
+               addr.u64 > ctx->allot.size - u.u64){
+                fprintf(stderr, "FILL: address out of bounds\n");
+                abort();
+            }
+
+            for(uint64_t i = 0; i < u.u64; i++){
+                ctx->allot.data[addr.u64 + i] = (uint8_t)c.u64;
+            }
+        } break;
+        case LCHVM_OP_COUNT:
+        {
+            lchvm_Value addr = lchvm_pop(&ctx->data);
+
+            if(addr.u64 >= ctx->allot.size){
+                fprintf(stderr, "COUNT: address out of bounds\n");
+                abort();
+            }
+
+            uint8_t length = ctx->allot.data[addr.u64];
+
+            lchvm_Value c_addr = {0};
+            lchvm_Value u = {0};
+
+            c_addr.u64 = addr.u64 + 1;
+            u.u64 = length;
+
+            lchvm_push(&ctx->data, c_addr);
+            lchvm_push(&ctx->data, u);
+        } break;
+        case LCHVM_OP_ALIGN:
+        {
+            size_t remainder = ctx->allot.size % 8;
+
+            if(remainder != 0){
+                size_t padding = 8 - remainder;
+                lchvm_allot(&ctx->allot, padding);
+            }
+        } break;
+        case LCHVM_OP_TWO_DUP:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            lchvm_push(&ctx->data, b);
+            lchvm_push(&ctx->data, a);
+
+            lchvm_push(&ctx->data, b);
+            lchvm_push(&ctx->data, a);
+        } break;
+        case LCHVM_OP_TWO_STORE:
+        {
+            lchvm_Value addr = lchvm_pop(&ctx->data);
+            lchvm_Value x2 = lchvm_pop(&ctx->data);
+            lchvm_Value x1 = lchvm_pop(&ctx->data);
+
+            if(addr.u64 > ctx->allot.size ||
+               16 > ctx->allot.size - addr.u64){
+                fprintf(stderr, "2!: address out of bounds\n");
+                abort();
+            }
+
+            for(int i = 0; i < 8; i++){
+                ctx->allot.data[addr.u64 + i] =
+                    (x2.u64 >> (8 * (7 - i))) & 0xFF;
+
+                ctx->allot.data[addr.u64 + 8 + i] =
+                    (x1.u64 >> (8 * (7 - i))) & 0xFF;
+            }
+        } break;
+        case LCHVM_OP_COMMA:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+
+            size_t addr = ctx->allot.size;
+
+            lchvm_allot(&ctx->allot, 8);
+
+            for(int i = 0; i < 8; i++){
+                ctx->allot.data[addr + i] =
+                    (a.u64 >> (8 * (7 - i))) & 0xFF;
+            }
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
