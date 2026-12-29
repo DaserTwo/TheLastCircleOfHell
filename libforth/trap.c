@@ -204,6 +204,25 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
 
             r->immediate = 1;
         } break;
+        case FORTH_TRAP_PAREN:
+        {
+            if(depth != 1){
+                fprintf(stderr, "ERROR: IMMEDIATE: Too deep retrap!\n");
+                return FORTH_EXIT_ERROR_RETRAP;
+            }
+            
+            const char* in = ctx->input;
+            while(*in && *in != ')')
+                in++;
+
+            if(*in != ')'){
+                fprintf(stderr, "ERROR: Paren must end in the same line.\n");
+                abort();
+            }
+
+            in++;
+            ctx->input = in;
+        } break;
         default:
             fprintf(stderr, "ERROR: Unknown trap number: %u\n", trap_no);
             return FORTH_EXIT_ERROR_TRAP;

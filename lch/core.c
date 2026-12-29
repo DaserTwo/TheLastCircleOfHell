@@ -89,4 +89,5 @@ void lch_load_core(forth_Context* forth){
     TRAP("]", RB);
     TRAP("IMMEDIATE", IMMEDIATE);
     TRAPi("[']", TICK);
+    TRAPi("(", PAREN);
 }
