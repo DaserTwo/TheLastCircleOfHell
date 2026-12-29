@@ -600,6 +600,19 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
                     (x1.u64 >> (8 * (7 - i))) & 0xFF;
             }
         } break;
+        case LCHVM_OP_COMMA:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+
+            size_t addr = ctx->allot.size;
+
+            lchvm_allot(&ctx->allot, 8);
+
+            for(int i = 0; i < 8; i++){
+                ctx->allot.data[addr + i] =
+                    (a.u64 >> (8 * (7 - i))) & 0xFF;
+            }
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
