@@ -39,6 +39,8 @@ enum {
     FORTH_TRAP_RB,
     FORTH_TRAP_IMMEDIATE,
     FORTH_TRAP_PAREN,
+    FORTH_TRAP_IF,
+    FORTH_TRAP_THEN,
 };
 
 /*
