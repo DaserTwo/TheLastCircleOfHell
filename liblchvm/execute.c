@@ -86,6 +86,19 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         return LCHVM_EXIT_SUCCESS;
     }
 
+    if(op >> 60){
+        // We have a BR
+        int32_t of = op & 0xFFFFFFFF;
+        if(!((op >> 59) & 1)){
+            ctx->pc += of;
+        } else {
+            lchvm_Value cnd = lchvm_pop(&ctx->data);
+            if((((op >> 58) & 1) && cnd.u64 != 0) || (!((op >> 58) & 1) && cnd.u64 == 0))
+                ctx->pc += of;
+        }
+        return LCHVM_EXIT_SUCCESS;
+    }
+
     switch(op){
         case LCHVM_OP_HLT:
             return LCHVM_EXIT_HLT;
@@ -661,6 +674,7 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             }
         } break;
         default:
+            fprintf(stderr, "ERROR: Unknown code: 0x%016lX\n", op);
             return LCHVM_EXIT_ERROR_CODE;
     }
 
