@@ -70,6 +70,7 @@ void lch_load_core(forth_Context* forth){
     WORD("1-", DEC);
     WORD("=", EQU);
     WORD("1+", INC);
+    WORD("R>", RTD);
     WORD("MAX", MAX);
     WORD("MIN", MIN);
     WORD("<", LESS_THAN);
@@ -80,6 +81,16 @@ void lch_load_core(forth_Context* forth){
     WORD("*/MOD", STAR_SLASH_MOD);
     WORD("EXECUTE", EXECUTE);
     WORD(">R", DTR);
+    WORD("U<", U_LESS_THAN);
+    WORD("SPACES", SPACES);
+    WORD("S>D", S_TO_D); 
+    WORD("INVERT", INVERT);
+    WORD("FILL", FILL);
+    WORD("COUNT", COUNT);
+    WORD("ALIGN", ALIGN);
+    WORD("2DUP", TWO_DUP);
+    WORD("2!", TWO_STORE);
+    WORD(",", COMMA);
 
     TRAP(".\"", DOT_QUOTE);
     TRAP("CREATE", CREATE);
