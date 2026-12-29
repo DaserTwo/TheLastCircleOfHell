@@ -71,6 +71,7 @@ enum {
     LCHVM_OP_TWO_DUP,
     LCHVM_OP_TWO_STORE,
     LCHVM_OP_COMMA,
+    LCHVM_OP_2SWAP,
     LCHVM_OP_2OVER,
 };
 
