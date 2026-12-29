@@ -502,6 +502,19 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
                 }
             }
         } break;
+        case LCHVM_OP_S_TO_D:
+        {
+            lchvm_Value n = lchvm_pop(&ctx->data);
+
+            lchvm_Value low = {0};
+            lchvm_Value high = {0};
+
+            low.i64 = n.i64;
+            high.i64 = n.i64 < 0 ? -1 : 0;
+
+            lchvm_push(&ctx->data, low);
+            lchvm_push(&ctx->data, high);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
