@@ -86,6 +86,19 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         return LCHVM_EXIT_SUCCESS;
     }
 
+    if(op >> 60){
+        // We have a BR
+        int32_t of = op & 0xFFFFFFFF;
+        if(!((op >> 59) & 1)){
+            ctx->pc += of;
+        } else {
+            lchvm_Value cnd = lchvm_pop(&ctx->data);
+            if((((op >> 58) & 1) && cnd.u64 != 0) || (!((op >> 58) & 1) && cnd.u64 == 0))
+                ctx->pc += of;
+        }
+        return LCHVM_EXIT_SUCCESS;
+    }
+
     switch(op){
         case LCHVM_OP_HLT:
             return LCHVM_EXIT_HLT;
@@ -487,6 +500,15 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value a = lchvm_pop(&ctx->ret);
             ctx->pc = a.u64;
         } break;
+        case LCHVM_OP_OVER:
+        {
+            if(ctx->data.size < 2){
+                fprintf(stderr, "OVER: not enough values on the data stack!\n");
+                abort();
+            }	
+            lchvm_Value x = ctx->data.data[ctx->data.size - 2];
+            lchvm_push(&ctx->data, x);
+        } break;
         case LCHVM_OP_DEP:
         {
             lchvm_Value v = { .u64 = (uint64_t)ctx->data.size};
@@ -660,21 +682,33 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
                     (a.u64 >> (8 * (7 - i))) & 0xFF;
             }
         } break;
-	case LCHVM_OP_2SWAP:
-	{
-
+        case LCHVM_OP_2SWAP:
+        {
             lchvm_Value a = lchvm_pop(&ctx->data);
             lchvm_Value b = lchvm_pop(&ctx->data);
             lchvm_Value c = lchvm_pop(&ctx->data);
             lchvm_Value d = lchvm_pop(&ctx->data);
 
-
             lchvm_push(&ctx->data, b);
             lchvm_push(&ctx->data, a);
             lchvm_push(&ctx->data, d);
             lchvm_push(&ctx->data, c);
-	}break;
+        } break;
+        case LCHVM_OP_2OVER:
+        {
+            if(ctx->data.size < 4){
+                fprintf(stderr, "2OVER: too few values on data stack!\n");
+                abort();
+            }
+
+            lchvm_Value a = ctx->data.data[ctx->data.size - 3];
+            lchvm_Value b = ctx->data.data[ctx->data.size - 4];
+
+            lchvm_push(&ctx->data, a);
+            lchvm_push(&ctx->data, b);
+        } break;
         default:
+            fprintf(stderr, "ERROR: Unknown code: 0x%016lX\n", op);
             return LCHVM_EXIT_ERROR_CODE;
     }
 

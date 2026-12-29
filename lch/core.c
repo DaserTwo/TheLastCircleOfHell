@@ -80,6 +80,7 @@ void lch_load_core(forth_Context* forth){
     WORD("0<", ZERO_LESS);
     WORD("*/MOD", STAR_SLASH_MOD);
     WORD("EXECUTE", EXECUTE);
+    WORD("OVER", OVER);
     WORD("DEPTH", DEP);
     WORD("RSHIFT", RSHIFT);
     WORD("NEGATE", NEG);
@@ -96,6 +97,7 @@ void lch_load_core(forth_Context* forth){
     WORD("2!", TWO_STORE);
     WORD(",", COMMA);
     WORD("2SWAP", 2SWAP);
+    WORD("2OVER", 2OVER);
 
     TRAP(".\"", DOT_QUOTE);
     TRAP("CREATE", CREATE);
@@ -107,4 +109,7 @@ void lch_load_core(forth_Context* forth){
     TRAP("IMMEDIATE", IMMEDIATE);
     TRAPi("[']", TICK);
     TRAPi("(", PAREN);
+    TRAPi("IF", IF);
+    TRAPi("THEN", THEN);
+    TRAPi("ELSE", ELSE);
 }
