@@ -682,6 +682,11 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
                     (a.u64 >> (8 * (7 - i))) & 0xFF;
             }
         } break;
+        case LCHVM_OP_2DROP:
+        {
+            lchvm_pop(&ctx->data);
+            lchvm_pop(&ctx->data);
+        } break;
         case LCHVM_OP_2SWAP:
         {
             lchvm_Value a = lchvm_pop(&ctx->data);
