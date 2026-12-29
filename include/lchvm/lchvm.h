@@ -61,6 +61,7 @@ enum {
     LCHVM_OP_FILL,
     LCHVM_OP_COUNT,
     LCHVM_OP_ALIGN,
+    LCHVM_OP_TWO_DUP,
 };
 
 #define LCHVM_OP_PUSH_IMM ((uint64_t)1 << 63)

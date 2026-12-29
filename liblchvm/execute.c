@@ -569,6 +569,17 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
                 lchvm_allot(&ctx->allot, padding);
             }
         } break;
+        case LCHVM_OP_TWO_DUP:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+
+            lchvm_push(&ctx->data, b);
+            lchvm_push(&ctx->data, a);
+
+            lchvm_push(&ctx->data, b);
+            lchvm_push(&ctx->data, a);
+        } break;
         default:
             return LCHVM_EXIT_ERROR_CODE;
     }
