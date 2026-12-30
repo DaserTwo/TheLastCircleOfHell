@@ -74,6 +74,7 @@ enum {
     LCHVM_OP_2SWAP,
     LCHVM_OP_2OVER,
     LCHVM_OP_2DROP,
+    LCHVM_OP_CPY_BDY,
 };
 
 #define LCHVM_OP_PUSH_IMM ((uint64_t)1 << 63)

@@ -71,9 +71,14 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         ctx->trap_depth = 1;
         ctx->trap_no = op & 0xFFFFFFFF;
 
+        lchvm_push(&ctx->ret, (lchvm_Value){ .u64 = ctx->pc });
+        ctx->pc = 0;
+
         int err = ctx->trap(ctx);
         ctx->trap_no = 0;
         ctx->trap_depth = 0;
+
+        ctx->pc = lchvm_pop(&ctx->ret).u64;
 
         return err;
     }
@@ -711,6 +716,41 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
 
             lchvm_push(&ctx->data, a);
             lchvm_push(&ctx->data, b);
+        } break;
+        case LCHVM_OP_CPY_BDY:
+        {
+            if(ctx->trap_depth == 0){
+                fprintf(stderr, "ERROR: Cannot copy body outside of trap!\n");
+                abort();
+            }
+
+            ctx->pc = lchvm_pop(&ctx->ret).u64;
+
+            if(ctx->pc == 0){
+                fprintf(stderr, "ERROR: Cannot copy body outside of execution!\n");
+                abort();
+            }
+
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            uint64_t target = a.u64;
+            uint64_t op = 0;
+            do {
+                int err = si_fetch(ctx, &op);
+                if(err != LCHVM_EXIT_SUCCESS) return err;
+
+                if(target + 8 >= ctx->allot.size){
+                    lchvm_allot(&ctx->allot, 8);
+                }
+
+                for(int i = 0; i < 8; i++){
+                    ctx->allot.data[target + i] = (op >> (8*(7 - i))) & 0xFF;
+                }
+
+                target += 8;
+            } while(op != LCHVM_OP_RET);
+
+            lchvm_push(&ctx->ret, (lchvm_Value){ .u64 = ctx->pc - 8 });
+            ctx->pc = 0;
         } break;
         default:
             fprintf(stderr, "ERROR: Unknown code: 0x%016lX\n", op);
