@@ -752,6 +752,8 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_push(&ctx->ret, (lchvm_Value){ .u64 = ctx->pc - 8 });
             ctx->pc = 0;
         } break;
+	      case LCHVM_OP_CHARS:
+	          break;
         default:
             fprintf(stderr, "ERROR: Unknown code: 0x%016lX\n", op);
             return LCHVM_EXIT_ERROR_CODE;

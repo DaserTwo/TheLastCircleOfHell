@@ -109,6 +109,7 @@ void lch_load_core(forth_Context* forth){
     WORD(",", COMMA);
     WORD("2SWAP", 2SWAP);
     WORD("2OVER", 2OVER);
+    WORD("CHARS", CHARS);
     WORD("2DROP", 2DROP);
 
     TRAPc(".\"", DOT_QUOTE);
