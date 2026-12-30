@@ -23,7 +23,7 @@ int lchvm_execute_code(lchvm_Context* ctx, const uint64_t* code, size_t sz){
         }
 
         uint64_t op = 0;
-        while(ctx->pc != 0){
+        while(ctx->pc != 0 && ctx->trap_depth == 0){
             fprintf(stderr, "[PC]: 0x%016lX\n", ctx->pc);
             err = si_fetch(ctx, &op);
             if(err != LCHVM_EXIT_SUCCESS)
@@ -71,14 +71,9 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         ctx->trap_depth = 1;
         ctx->trap_no = op & 0xFFFFFFFF;
 
-        lchvm_push(&ctx->ret, (lchvm_Value){ .u64 = ctx->pc });
-        ctx->pc = 0;
-
         int err = ctx->trap(ctx);
         ctx->trap_no = 0;
         ctx->trap_depth = 0;
-
-        ctx->pc = lchvm_pop(&ctx->ret).u64;
 
         return err;
     }
@@ -101,6 +96,7 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             if((((op >> 58) & 1) && cnd.u64 != 0) || (!((op >> 58) & 1) && cnd.u64 == 0))
                 ctx->pc += of;
         }
+
         return LCHVM_EXIT_SUCCESS;
     }
 
@@ -724,8 +720,6 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
                 abort();
             }
 
-            ctx->pc = lchvm_pop(&ctx->ret).u64;
-
             if(ctx->pc == 0){
                 fprintf(stderr, "ERROR: Cannot copy body outside of execution!\n");
                 abort();
@@ -749,8 +743,7 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
                 target += 8;
             } while(op != LCHVM_OP_RET);
 
-            lchvm_push(&ctx->ret, (lchvm_Value){ .u64 = ctx->pc - 8 });
-            ctx->pc = 0;
+            ctx->pc -= 8;
         } break;
 	    case LCHVM_OP_CHARS:
 	        break;
@@ -764,6 +757,16 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         {
             ctx->ret.size = 0;
             ctx->pc = 0;
+        } break;
+        case LCHVM_OP_EXIT:
+        {
+            if(ctx->pc == 0){
+                fprintf(stderr, "\n EXIT!\n");
+                exit(0);
+            }
+
+            lchvm_Value v = lchvm_pop(&ctx->ret);
+            ctx->pc = v.u64;
         } break;
         default:
             fprintf(stderr, "ERROR: Unknown code: 0x%016lX\n", op);
