@@ -42,6 +42,7 @@ enum {
     FORTH_TRAP_IF,
     FORTH_TRAP_THEN,
     FORTH_TRAP_ELSE,
+    FORTH_TRAP_DOES,
 };
 
 /*
