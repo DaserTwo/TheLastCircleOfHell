@@ -5,8 +5,13 @@
 #include <stdlib.h>
 #include <assert.h>
 
-forth_Token forth_get_word(forth_Context* ctx){
+forth_Token forth_get_word(forth_Context* ctx, int base){
     assert(ctx);
+
+    if(base < 2 || base > 36){
+        fprintf(stderr, "WARNING: Bad BASE: %d\n", base);
+        base = 10;
+    }
 
     forth_reset(ctx);
 
@@ -34,7 +39,6 @@ forth_Token forth_get_word(forth_Context* ctx){
     int is_number = 0;
 
     int sign = 1;
-    int base = 10;
     uint64_t value = 0;
 
     if(*in == '\''){
