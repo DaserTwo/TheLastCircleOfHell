@@ -54,7 +54,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
             break;
         case FORTH_MODE_COMPILATION:
         {
-            if(r->immediate) si_append(code, code_sz, &sz, r->token);
+            if(r->immediate == 1) si_append(code, code_sz, &sz, r->token);
             else switch(r->type){
                 case FORTH_RT_TOKEN:
                     si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | r->token);
@@ -62,29 +62,32 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
                     break;
                 case FORTH_RT_TRAP:
                 {
-                    uint64_t* trap_code = NULL;
-                    size_t trap_code_sz = 0;
+                    if(r->immediate == 2){
+                        uint64_t* trap_code = NULL;
+                        size_t trap_code_sz = 0;
 
-                    int err = forth_trap_handler(ctx, r->token & 0xFFFFFFFF, 1, 0, &trap_code, &trap_code_sz);
-                    if(err != FORTH_EXIT_SUCCESS){
-                        free(trap_code);
-                        return err;
-                    }
-
-                    for(size_t i = 0; i < trap_code_sz && trap_code[i] != LCHVM_OP_HLT; i++){
-                        if(trap_code[i] >= (1L << 62)){
-                            si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | ((LCHVM_OP_PUSH_IMM | trap_code[i]) >> 1));
-                            si_append(code, code_sz, &sz, LCHVM_OP_TWO_STAR);
-                            if(trap_code[i] & 1) si_append(code, code_sz, &sz, LCHVM_OP_INC);
-                        } else {
-                            si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | trap_code[i]);
+                        int err = forth_trap_handler(ctx, r->token & 0xFFFFFFFF, 1, 0, &trap_code, &trap_code_sz);
+                        if(err != FORTH_EXIT_SUCCESS){
+                            free(trap_code);
+                            return err;
                         }
 
-                        si_append(code, code_sz, &sz, LCHVM_OP_COMMA);
-                    }
+                        for(size_t i = 0; i < trap_code_sz && trap_code[i] != LCHVM_OP_HLT; i++){
+                            if(trap_code[i] >= (1L << 62)){
+                                si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | ((LCHVM_OP_PUSH_IMM | trap_code[i]) >> 1));
+                                si_append(code, code_sz, &sz, LCHVM_OP_TWO_STAR);
+                                if(trap_code[i] & 1) si_append(code, code_sz, &sz, LCHVM_OP_INC);
+                            } else {
+                                si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | trap_code[i]);
+                            }
 
-                    free(trap_code);
-                } break;
+                            si_append(code, code_sz, &sz, LCHVM_OP_COMMA);
+                        }
+
+                        free(trap_code);
+                        break;
+                    } 
+                } // fall through
                 case FORTH_RT_ADDRESS:
                 case FORTH_RT_EXECUTABLE:
                     si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | (r->token >> 1));

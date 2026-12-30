@@ -39,6 +39,17 @@
     r->token = FORTH_TRAP_##V | LCHVM_OP_TRAP_IMM; \
 } while(0)
 
+#define TRAPc(W, V) do { \
+    forth_Record* r = forth_insert(&forth->registry, W, sizeof(W) - 1); \
+    if(!r) { \
+        fprintf(stderr, "ERROR: Failed to load the word: CORE." W "\n"); \
+        abort(); \
+    } \
+    r->type = FORTH_RT_TRAP; \
+    r->immediate = 2; \
+    r->token = FORTH_TRAP_##V | LCHVM_OP_TRAP_IMM; \
+} while(0)
+
 void lch_load_core(forth_Context* forth){
     assert(forth);
 
@@ -96,10 +107,12 @@ void lch_load_core(forth_Context* forth){
     WORD("2DUP", TWO_DUP);
     WORD("2!", TWO_STORE);
     WORD(",", COMMA);
+    WORD("2SWAP", 2SWAP);
     WORD("2OVER", 2OVER);
     WORD("CHARS", CHARS);
+    WORD("2DROP", 2DROP);
 
-    TRAP(".\"", DOT_QUOTE);
+    TRAPc(".\"", DOT_QUOTE);
     TRAP("CREATE", CREATE);
     TRAP("'", TICK);
     TRAP(":", COLON);
@@ -111,4 +124,6 @@ void lch_load_core(forth_Context* forth){
     TRAPi("(", PAREN);
     TRAPi("IF", IF);
     TRAPi("THEN", THEN);
+    TRAPi("ELSE", ELSE);
+    TRAP("DOES>", DOES);
 }

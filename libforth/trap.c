@@ -228,7 +228,7 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
 
             si_append(code, code_sz, &sz, LCHVM_OP_HERE);
             si_append(code, code_sz, &sz, LCHVM_OP_DTR);
-            si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | 0);
+            si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | LCHVM_OP_BF_IMM);
             si_append(code, code_sz, &sz, LCHVM_OP_COMMA);
         } break;
         case FORTH_TRAP_THEN:
@@ -243,10 +243,57 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
             si_append(code, code_sz, &sz, LCHVM_OP_SUB);
             si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | 8);
             si_append(code, code_sz, &sz, LCHVM_OP_SUB);
-            si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | LCHVM_OP_BF_IMM);
+            si_append(code, code_sz, &sz, LCHVM_OP_R_FETCH);
+            si_append(code, code_sz, &sz, LCHVM_OP_FETCH);
             si_append(code, code_sz, &sz, LCHVM_OP_OR);
             si_append(code, code_sz, &sz, LCHVM_OP_RTD);
             si_append(code, code_sz, &sz, LCHVM_OP_STORE);
+        } break;
+        case FORTH_TRAP_ELSE:
+        {
+            if(depth != 1){
+                fprintf(stderr, "ERROR: THEN: Too deep retrap!\n");
+                return FORTH_EXIT_ERROR_RETRAP;
+            }
+
+            si_append(code, code_sz, &sz, LCHVM_OP_HERE);
+            si_append(code, code_sz, &sz, LCHVM_OP_R_FETCH);
+            si_append(code, code_sz, &sz, LCHVM_OP_SUB);
+            si_append(code, code_sz, &sz, LCHVM_OP_R_FETCH);
+            si_append(code, code_sz, &sz, LCHVM_OP_FETCH);
+            si_append(code, code_sz, &sz, LCHVM_OP_OR);
+            si_append(code, code_sz, &sz, LCHVM_OP_RTD);
+            si_append(code, code_sz, &sz, LCHVM_OP_STORE);
+            si_append(code, code_sz, &sz, LCHVM_OP_HERE);
+            si_append(code, code_sz, &sz, LCHVM_OP_DTR);
+            si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | LCHVM_OP_BR_IMM);
+            si_append(code, code_sz, &sz, LCHVM_OP_COMMA);
+        } break;
+        case FORTH_TRAP_DOES:
+        {
+            if(depth != 1){
+                fprintf(stderr, "ERROR: THEN: Too deep retrap!\n");
+                return FORTH_EXIT_ERROR_RETRAP;
+            }
+
+            assert(ctx->registry.size > 0);
+            
+            forth_Record* r = &ctx->registry.records[ctx->registry.size - 1];
+            if(r->type == FORTH_RT_TOKEN || r->type == FORTH_RT_TRAP){
+                fprintf(stderr, "ERROR: Cannot change build-in's body!\n");
+                return FORTH_EXIT_ERROR_TRAP;
+            }
+
+            assert(r->type == FORTH_RT_ADDRESS || r->type == FORTH_RT_EXECUTABLE);
+
+            uint32_t addr = r->token & 0xFFFFFFFF;
+            if(r->type == FORTH_RT_ADDRESS){
+                r->type = FORTH_RT_EXECUTABLE;
+                r->token = LCHVM_OP_EXEC_IMM | addr;
+            }
+
+            si_append(code, code_sz, &sz, LCHVM_OP_PUSH_IMM | addr);
+            si_append(code, code_sz, &sz, LCHVM_OP_CPY_BDY);
         } break;
         default:
             fprintf(stderr, "ERROR: Unknown trap number: %u\n", trap_no);

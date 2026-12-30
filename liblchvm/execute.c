@@ -71,9 +71,14 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
         ctx->trap_depth = 1;
         ctx->trap_no = op & 0xFFFFFFFF;
 
+        lchvm_push(&ctx->ret, (lchvm_Value){ .u64 = ctx->pc });
+        ctx->pc = 0;
+
         int err = ctx->trap(ctx);
         ctx->trap_no = 0;
         ctx->trap_depth = 0;
+
+        ctx->pc = lchvm_pop(&ctx->ret).u64;
 
         return err;
     }
@@ -682,23 +687,73 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
                     (a.u64 >> (8 * (7 - i))) & 0xFF;
             }
         } break;
-	    case LCHVM_OP_2OVER:
-	    {
-	    	if(ctx->data.size < 4){
-	    		fprintf(stderr, "2OVER: too few values on data stack!\n");
-	    		abort();
-	    	}
+        case LCHVM_OP_2DROP:
+        {
+            lchvm_pop(&ctx->data);
+            lchvm_pop(&ctx->data);
+        } break;
+        case LCHVM_OP_2SWAP:
+        {
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            lchvm_Value b = lchvm_pop(&ctx->data);
+            lchvm_Value c = lchvm_pop(&ctx->data);
+            lchvm_Value d = lchvm_pop(&ctx->data);
 
-	    	lchvm_Value a = ctx->data.data[ctx->data.size - 3];
-	    	lchvm_Value b = ctx->data.data[ctx->data.size - 4];
+            lchvm_push(&ctx->data, b);
+            lchvm_push(&ctx->data, a);
+            lchvm_push(&ctx->data, d);
+            lchvm_push(&ctx->data, c);
+        } break;
+        case LCHVM_OP_2OVER:
+        {
+            if(ctx->data.size < 4){
+                fprintf(stderr, "2OVER: too few values on data stack!\n");
+                abort();
+            }
 
-	    	lchvm_push(&ctx->data, a);
-	    	lchvm_push(&ctx->data, b);
-	    } break;
-	case LCHVM_OP_CHARS:
-	{
+            lchvm_Value a = ctx->data.data[ctx->data.size - 3];
+            lchvm_Value b = ctx->data.data[ctx->data.size - 4];
 
-	} break;
+            lchvm_push(&ctx->data, a);
+            lchvm_push(&ctx->data, b);
+        } break;
+        case LCHVM_OP_CPY_BDY:
+        {
+            if(ctx->trap_depth == 0){
+                fprintf(stderr, "ERROR: Cannot copy body outside of trap!\n");
+                abort();
+            }
+
+            ctx->pc = lchvm_pop(&ctx->ret).u64;
+
+            if(ctx->pc == 0){
+                fprintf(stderr, "ERROR: Cannot copy body outside of execution!\n");
+                abort();
+            }
+
+            lchvm_Value a = lchvm_pop(&ctx->data);
+            uint64_t target = a.u64;
+            uint64_t op = 0;
+            do {
+                int err = si_fetch(ctx, &op);
+                if(err != LCHVM_EXIT_SUCCESS) return err;
+
+                if(target + 8 >= ctx->allot.size){
+                    lchvm_allot(&ctx->allot, 8);
+                }
+
+                for(int i = 0; i < 8; i++){
+                    ctx->allot.data[target + i] = (op >> (8*(7 - i))) & 0xFF;
+                }
+
+                target += 8;
+            } while(op != LCHVM_OP_RET);
+
+            lchvm_push(&ctx->ret, (lchvm_Value){ .u64 = ctx->pc - 8 });
+            ctx->pc = 0;
+        } break;
+	      case LCHVM_OP_CHARS:
+	          break;
         default:
             fprintf(stderr, "ERROR: Unknown code: 0x%016lX\n", op);
             return LCHVM_EXIT_ERROR_CODE;
