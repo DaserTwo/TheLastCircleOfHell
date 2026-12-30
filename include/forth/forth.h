@@ -10,6 +10,8 @@
 #define FORTH_EXIT_ERROR_RETRAP (-3)
 #define FORTH_EXIT_ERROR_MODE   (-4)
 
+#define FORTH_CONSTANT_BASE 0x00 
+
 /*
  * enum forth_TokenType
  *  Type of forth_Token
@@ -151,11 +153,12 @@ void forth_delete(forth_Context* ctx);
  *
  * Parameters:
  *  - ctx - a pointer to FORTH context
+ *  - base - the radix base
  *
  * Returns:
  *  The parsed token.
  */
-forth_Token forth_get_word(forth_Context* ctx);
+forth_Token forth_get_word(forth_Context* ctx, int base);
 
 /*
  * forth_get_quote
@@ -205,6 +208,7 @@ forth_Record* forth_find(forth_Registry* reg, const char* word, size_t len);
  *
  * Parameters:
  *  - ctx - the FORTH context
+ *  - base - the radix base
  *  - code - a pointer to a dynamic array where the output code will be stored.
  *  - code_sz - a poiter to the code buffer size
  * 
@@ -216,7 +220,7 @@ forth_Record* forth_find(forth_Registry* reg, const char* word, size_t len);
  * Note:
  *  This function allocates memory, it may fail and the memory should be freed.
  */
-int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz);
+int forth_compile(forth_Context* ctx, int base, uint64_t** code, size_t* code_sz);
 
 /*
  * forth_trap_handler
@@ -224,6 +228,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz);
  *
  * Parameters:
  *  - ctx - the FORTH context
+ *  - base - the radix base
  *  - trap_no - the trap number
  *  - code - a pointer to a dynamic array where the output code will be stored.
  *  - code_sz - a poiter to the code buffer size
@@ -231,6 +236,6 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz);
  * Returns:
  *  - 0 - on success
  */
-int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uint64_t arg, uint64_t** code, size_t* code_sz);
+int forth_trap_handler(forth_Context* ctx, int base, uint32_t trap_no, uint32_t depth, uint64_t arg, uint64_t** code, size_t* code_sz);
 
 #endif //FORTH_H

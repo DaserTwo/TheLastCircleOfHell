@@ -8,7 +8,7 @@
 
 static inline void si_append(uint64_t** code, size_t* code_sz, size_t* sz, uint64_t op);
 
-int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uint64_t arg, uint64_t** code, size_t* code_sz){
+int forth_trap_handler(forth_Context* ctx, int base, uint32_t trap_no, uint32_t depth, uint64_t arg, uint64_t** code, size_t* code_sz){
     assert(ctx && code && code_sz);
 
     size_t sz = 0;
@@ -38,7 +38,7 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
                     break;
                 case 2:
                 {
-                    forth_Token tok = forth_get_word(ctx);
+                    forth_Token tok = forth_get_word(ctx, base);
                     if(tok.type != FORTH_TT_WORD){
                         fprintf(stderr, "ERROR: Expected a name!\n");
                         abort();
@@ -65,7 +65,7 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
                 return FORTH_EXIT_ERROR_RETRAP;
             }
 
-            forth_Token tok = forth_get_word(ctx);
+            forth_Token tok = forth_get_word(ctx, base);
 
             if(tok.type == FORTH_TT_NUMBER){
                 // NOTE: This is not a strictly standard behavior,
@@ -116,7 +116,7 @@ int forth_trap_handler(forth_Context* ctx, uint32_t trap_no, uint32_t depth, uin
                     break;
                 case 2:
                 {
-                    forth_Token tok = forth_get_word(ctx);
+                    forth_Token tok = forth_get_word(ctx, base);
                     if(tok.type != FORTH_TT_WORD){
                         fprintf(stderr, "ERROR: Expected a name!\n");
                         abort();

@@ -53,6 +53,17 @@
 void lch_load_core(forth_Context* forth){
     assert(forth);
 
+    {
+        forth_Record* r = forth_insert(&forth->registry, "BASE", sizeof("BASE") - 1);
+        if(!r) {
+            fprintf(stderr, "ERROR: Failed to load the word: CORE.BASE\n");
+            abort();
+        }
+        r->type = FORTH_RT_ADDRESS;
+        r->immediate = 0;
+        r->token = LCHVM_OP_PUSH_IMM | FORTH_CONSTANT_BASE;
+    }
+
     WORD("+", ADD);
     WORD(".", DNUM);
     WORD("HERE", HERE);

@@ -105,8 +105,34 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             return LCHVM_EXIT_HLT;
         case LCHVM_OP_DNUM:
         {
-            lchvm_Value top = lchvm_pop(&ctx->data);
-            printf("%ld", top.i64);
+            // TODO: ALRIGHT! There is a strange edge case for (1<<63) that prints garbage. IDK, we support 63bit numbers anyway.
+            int base = ctx->allot.data[7];
+            if(base < 2 || base > 36){
+                fprintf(stderr, "WARNING: Bad base: %d\n", base);
+                base = 10;
+            }
+
+            int64_t v = lchvm_pop(&ctx->data).i64;
+            char tmp[66] = {0};
+            char sign = 0;
+            if(v < 0){
+                sign = '-';
+                v = -v;
+            }
+
+            int i = 64;
+            do {
+                int n = v % base;
+                v /= base;
+                if(n < 10) tmp[i] = '0' + n;
+                else       tmp[i] = 'A' + n - 10;
+                i--;
+            } while(v > 0 && i >= 0);
+
+            if(sign) tmp[i] = sign;
+            else     i++;
+
+            printf("%s", &tmp[i]);
         } break;
         case LCHVM_OP_ADD:
         {

@@ -9,12 +9,12 @@
 
 static inline void si_append(uint64_t** code, size_t* code_sz, size_t* sz, uint64_t op);
 
-int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
+int forth_compile(forth_Context* ctx, int base, uint64_t** code, size_t* code_sz){
     assert(ctx && code && code_sz);
 
     size_t sz = 0;
 
-    forth_Token tok = forth_get_word(ctx);
+    forth_Token tok = forth_get_word(ctx, base);
 
     if(tok.type == FORTH_TT_NONE)
         return 1;
@@ -66,7 +66,7 @@ int forth_compile(forth_Context* ctx, uint64_t** code, size_t* code_sz){
                         uint64_t* trap_code = NULL;
                         size_t trap_code_sz = 0;
 
-                        int err = forth_trap_handler(ctx, r->token & 0xFFFFFFFF, 1, 0, &trap_code, &trap_code_sz);
+                        int err = forth_trap_handler(ctx, base, r->token & 0xFFFFFFFF, 1, 0, &trap_code, &trap_code_sz);
                         if(err != FORTH_EXIT_SUCCESS){
                             free(trap_code);
                             return err;
