@@ -125,6 +125,7 @@ void lch_load_core(forth_Context* forth){
     WORD(">BODY", BODY);
     WORD("QUIT", QUIT);
     WORD("EXIT", EXIT);
+    WORD("?DUP", QDUP);
 
     TRAPc(".\"", DOT_QUOTE);
     TRAP("CREATE", CREATE);
