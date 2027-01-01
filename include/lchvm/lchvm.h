@@ -79,6 +79,7 @@ enum {
     LCHVM_OP_BODY,
     LCHVM_OP_QUIT,
     LCHVM_OP_EXIT,
+    LCHVM_OP_BL,
 };
 
 #define LCHVM_OP_PUSH_IMM ((uint64_t)1 << 63)
