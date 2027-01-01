@@ -125,6 +125,7 @@ void lch_load_core(forth_Context* forth){
     WORD(">BODY", BODY);
     WORD("QUIT", QUIT);
     WORD("EXIT", EXIT);
+    WORD("?DUP", QDUP);
     WORD("ABS", ABS);
     WORD("AND", AND);
     WORD("BL", BL);

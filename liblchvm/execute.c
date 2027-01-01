@@ -794,6 +794,19 @@ int lchvm_execute1(lchvm_Context* ctx, uint64_t op){
             lchvm_Value v = lchvm_pop(&ctx->ret);
             ctx->pc = v.u64;
         } break;
+        case LCHVM_OP_QDUP:
+        {
+            if(ctx->data.size == 0){
+                fprintf(stderr, "ERROR: Stack underflow!\n");
+                abort();
+            }
+          
+            lchvm_Value v = ctx->data.data[ctx->data.size - 1];
+
+            if(v.u64 != 0){
+                lchvm_push(&ctx->data, v);
+            }
+        } break;
         case LCHVM_OP_ABS:
         {	
             lchvm_Value v = lchvm_pop(&ctx->data);
