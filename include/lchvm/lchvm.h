@@ -79,6 +79,7 @@ enum {
     LCHVM_OP_BODY,
     LCHVM_OP_QUIT,
     LCHVM_OP_EXIT,
+    LCHVM_OP_ABS,
     LCHVM_OP_AND,
     LCHVM_OP_BL,
 };
